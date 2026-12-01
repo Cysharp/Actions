@@ -4,6 +4,8 @@ import base64
 import glob
 import gzip
 import hashlib
+import math
+import stat
 import json
 import os
 from pathlib import Path
@@ -107,9 +109,40 @@ def execute(request, state, ops, save):
             ops.remove_artifact(request["leaseId"])
     report = {"schemaVersion": 1, "request": request, "facts": facts,
               "networkVerified": network, "sessionReady": ready, "clean": clean, "executionSucceeded": executed}
+    if executed and request["role"] == "client":
+        report["measurements"] = ops.measurements(request["launch"]["benchmark"]["iterations"])
     next_state["report"] = report
     save(next_state)
     return report
+
+
+def parse_measurements(text, iterations):
+    fields = {"Requests per Second": ("requestsPerSecond", "rps"), "Mean latency": ("meanLatencyMs", "ms"),
+              "p99 latency": ("p99LatencyMs", "ms"), "Max CPU Usage": ("maxCpuPercent", "%"),
+              "Max Memory Usage": ("maxMemoryMb", "MB")}
+    rounds = []
+    current = None
+    for line in text.splitlines():
+        if re.fullmatch(r"Round\s+: \d+", line):
+            if int(line.split(":")[1]) != len(rounds):
+                raise ValueError("invalid round")
+            current = {}
+            rounds.append(current)
+        elif current is not None and ":" in line:
+            label, value = line.split(":", 1)
+            if label.strip() not in fields:
+                continue
+            key, unit = fields[label.strip()]
+            match = re.fullmatch(r" ([0-9]+(?:\.[0-9]+)?) " + re.escape(unit), value)
+            if not match or key in current:
+                raise ValueError("invalid metric")
+            number = float(match[1])
+            if not math.isfinite(number) or not 0 <= number <= 1e12:
+                raise ValueError("invalid metric")
+            current[key] = number
+    if len(rounds) != iterations or not 1 <= iterations <= 5 or any(len(item) != len(fields) for item in rounds):
+        raise ValueError("incomplete results")
+    return rounds
 
 
 class LinuxOperations:
@@ -272,6 +305,7 @@ class LinuxOperations:
                           "--warmup", str(benchmark["warmupSeconds"]), "--duration", str(benchmark["measurementSeconds"]),
                           "--streams", str(benchmark["streams"]), "--channels", str(benchmark["channels"]),
                           "--rounds", str(benchmark["iterations"])]
+            arguments += ["--report", "/run/benchmark-workload/result.txt"]
         group = self.prepare(lease, arguments, launch["maximumSeconds"] + 30)
         if role == "client":
             deadline = time.monotonic() + launch["maximumSeconds"]
@@ -287,6 +321,16 @@ class LinuxOperations:
                 time.sleep(0.2)
             raise TimeoutError("benchmark deadline")
         return group
+
+    def measurements(self, iterations):
+        descriptor = os.open(self.workspace / "result.txt", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(descriptor, "rb") as source:
+            if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+                raise ValueError("invalid result file")
+            data = source.read(65537)
+        if len(data) > 65536:
+            raise ValueError("result too large")
+        return parse_measurements(data.decode("utf-8"), iterations)
 
     @staticmethod
     def command(*args, check=True):

@@ -2,6 +2,7 @@
 import base64
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -13,6 +14,26 @@ root = Path(__file__).resolve().parent
 
 def docker(*arguments, timeout=120):
     return subprocess.run(["docker", *arguments], check=True, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout).stdout.strip()
+
+
+def save_result(directory, result):
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / (result["runId"] + ".json")
+    data = json.dumps(result, sort_keys=True, separators=(",", ":"))
+    if path.exists():
+        if path.read_text(encoding="utf-8") != data:
+            raise ValueError("result conflict")
+        return
+    temporary = path.with_suffix("." + uuid.uuid4().hex + ".tmp")
+    try:
+        with temporary.open("x", encoding="utf-8") as output:
+            output.write(data)
+            output.flush()
+            os.fsync(output.fileno())
+        # The harness is the only writer for its random run ID.
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def main():
@@ -53,7 +74,7 @@ def main():
                     if action in ("bind", "execute"):
                         request["launch"] = dict(artifact=artifacts[role], maximumSeconds=60,
                             benchmark=dict(scenario="unary", serialization="messagepack", protocol="h2c",
-                                           streams=1, channels=1, warmupSeconds=1, measurementSeconds=1, iterations=1))
+                                           streams=1, channels=1, warmupSeconds=1, measurementSeconds=12, iterations=1))
                     encoded = base64.b64encode(json.dumps(request).encode()).decode()
                     result = json.loads(docker("exec", containers[role], "python3", "/opt/benchmark-guest/benchmark_guest.py", encoded))
                     key = {"validate": "networkVerified", "bind": "sessionReady", "execute": "executionSucceeded", "clean": "clean"}[action]
@@ -62,9 +83,16 @@ def main():
                     # A repeated operation must return the journaled result.
                     repeat = json.loads(docker("exec", containers[role], "python3", "/opt/benchmark-guest/benchmark_guest.py", encoded))
                     assert repeat == result
-                    return role
+                    return role, result
                 with ThreadPoolExecutor(max_workers=2) as executor:
-                    list(executor.map(invoke, artifacts))
+                    reports = dict(executor.map(invoke, artifacts))
+                if action == "execute":
+                    result = dict(schemaVersion=1, runId=run, environmentId=environment, leaseId=lease,
+                        targetCommit=manifest["targetCommit"], artifacts=dict(targetCommit=manifest["targetCommit"], **artifacts),
+                        measurements=reports["client"]["measurements"])
+                    save_result(root / ".work" / "results", result)
+                    save_result(root / ".work" / "results", result)
+                    print("result saved: " + run + ".json", flush=True)
                 print(f"run {iteration + 1}: {action} passed", flush=True)
     except BaseException:
         for container in created:
