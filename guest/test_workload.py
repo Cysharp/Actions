@@ -68,7 +68,7 @@ class WorkloadTests(unittest.TestCase):
             def diagnostics(*args, **kwargs):
                 self.assertGreater(kwargs.get("timeout", 0), 0)
                 raise docker_workload.subprocess.TimeoutExpired("docker", 10)
-            with patch.object(docker_workload, "root", root), patch.object(docker_workload, "docker", docker), patch.object(docker_workload.subprocess, "run", diagnostics):
+            with patch.object(docker_workload, "root", root), patch.object(docker_workload, "docker", docker), patch("artifact_manifest.load", return_value={"server": {}, "client": {}}), patch.object(docker_workload.subprocess, "run", diagnostics):
                 with self.assertRaises(RuntimeError):
                     docker_workload.main()
             attempted = next(args[args.index("--name") + 1] for args in calls if args[0] == "run")

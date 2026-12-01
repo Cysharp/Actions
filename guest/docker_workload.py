@@ -1,12 +1,10 @@
 """Run the existing benchmark pair in disposable systemd containers."""
 import base64
 from concurrent.futures import ThreadPoolExecutor
-import hashlib
 import json
 from pathlib import Path
 import subprocess
 import sys
-import tarfile
 import time
 import uuid
 
@@ -19,22 +17,9 @@ def docker(*arguments, timeout=120):
 
 def main():
     pin = json.loads((root / "runtime.json").read_text())
-    cache = root / ".work" / "cache"
-    cache.mkdir(parents=True, exist_ok=True)
-    artifacts = {}
-    for role in ("server", "client"):
-        source = root / ".work" / role
-        archive = root / ".work" / (role + ".tar.gz")
-        with tarfile.open(archive, "w:gz") as output:
-            for path in sorted(source.rglob("*")):
-                if path.is_file():
-                    if path.is_symlink():
-                        raise ValueError("linked build output")
-                    output.add(path, arcname=path.relative_to(source).as_posix())
-        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-        destination = cache / (digest + ".tar.gz")
-        destination.write_bytes(archive.read_bytes())
-        artifacts[role] = {"url": "https://localtest.blob.core.windows.net/benchmarks/" + digest + ".tar.gz", "sha256": digest}
+    from artifact_manifest import load
+    manifest = load(root / ".work", pin)
+    artifacts = {role: manifest[role] for role in ("server", "client")}
     docker("build", "-f", str(root / "Dockerfile.workload"), "-t", "benchmark-workload-test:local", str(root), timeout=300)
     name = "benchmark-workload-" + uuid.uuid4().hex
     containers = {role: name + "-" + role for role in artifacts}
