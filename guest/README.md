@@ -1,27 +1,35 @@
 # Linux guest helper
 
-`benchmark_guest.py` implements inspection, session preparation, and cleanup for Ubuntu 24.04 with systemd and cgroup v2. Python 3 and .NET 10 must already be installed. It does not install a runtime or execute benchmark artifacts.
+`benchmark_guest.py` installs an approved runtime, inspects Ubuntu 24.04 guests, stages benchmark artifacts, executes them with systemd, and cleans each lease. Python 3, systemd, cgroup v2 and native .NET dependencies are prerequisites. The workload Docker image starts without .NET.
 
-The trusted controller invokes it as root with one base64-encoded JSON argument. The request contains `environmentId`, `operationId`, `epoch`, `role`, `action`, `runId`, and `leaseId`. Identifiers are 32 lowercase hexadecimal characters. Actions are `validate`, `bind`, and `clean`; roles are `server` and `client`. Output is a bounded JSON report. Approval settings and credentials do not belong in this helper.
+The trusted controller invokes it as root with one base64-encoded JSON argument. Required fields are `environmentId`, `operationId`, `epoch`, `role`, `action`, `runId`, and `leaseId`. Identifiers are 32 lowercase hexadecimal characters; roles are `server` and `client`. Actions are `validate`, `bind`, `execute`, and `clean`. Output is a bounded JSON report. Approval settings, repository credentials, and cloud credentials do not belong in this helper.
 
-The root-owned journal in `/var/lib/benchmark-guest` fences stale operations. Preparation creates an idle `benchmark-workload.service` with DynamicUser and a private runtime directory. Cleanup stops the unit's cgroup and checks that its runtime directory and processes are gone. Artifact delivery and execution within that session are separate work.
+Optional `runtime` carries version/url/sha512. `runtime.json` pins ASP.NET Core Runtime 10.0.15 linux-x64 to its official archive and SHA-512. Validate installs it under a digest-specific directory. Execution uses its absolute dotnet path and disables roll-forward. Publish applications with the same RuntimeFrameworkVersion. Native OS packages are not version-pinned; this is not a fully reproducible OS image.
+
+Bind and Execute accept `launch` with artifact, benchmark, and maximumSeconds. Artifacts contain url/sha256, restricted to public HTTPS Azure Blob URLs ending in `/benchmarks/<sha256>.tar.gz`. SAS, credentials, redirects and arbitrary entry points are rejected. A trusted publisher must establish the artifact's provenance; its digest alone does not authenticate a producer. Downloads are capped at 256 MiB; extraction permits at most 20,000 regular files/directories and 1 GiB of declared content, with additional decompression and metadata-read bounds. Links, special files, duplicate paths and path escapes are rejected.
+
+The root-owned journal in `/var/lib/benchmark-guest` fences stale operations and returns completed results on duplicate requests. Bind creates a DynamicUser idle service and stages immutable lease files. Execute durably records launch intent before replacing the idle service with the benchmark. An uncertain launch is not repeated. The server report confirms startup; the client report requires exit code zero. Supported workloads are MagicOnion unary/streaminghub over h2c with messagepack/memorypack. Cleanup stops the cgroup, verifies no processes or runtime directory remain, and removes extracted lease artifacts. Verified root-only archive caches remain for reuse.
 
 ## Local checks
 
-Protocol tests work without Linux:
+From the repository root:
 
 ```powershell
 python -m unittest discover -s guest -p test_benchmark_guest.py -v
-```
-
-With Docker Desktop using Linux containers and cgroup v2:
-
-```powershell
+python -m unittest discover -s guest -p test_workload.py -v
 ./guest/verify-docker.ps1
 ```
 
-The script builds an Ubuntu 24.04/.NET 10 test image, boots systemd as PID 1, runs protocol and real-systemd tests, and removes its container in `finally`. The image remains for subsequent runs. Package versions in this developer image follow the base image and Ubuntu repositories; it is not a production image or a performance baseline.
+Docker Desktop must use Linux containers and cgroup v2. The last command runs protocol tests and real-systemd inspection, preparation, process cleanup and reuse tests.
 
-The disposable test container uses `--privileged` and a private cgroup namespace so systemd can create service namespaces and cgroups. Run it only on a development Docker engine. No host directories, host cgroup hierarchy, or Docker socket are mounted. It runs only this repository's trusted tests, not downloaded benchmark artifacts.
+To publish and execute the existing MagicOnion benchmark pair:
 
-Tests cover real CPU/OS/runtime inspection, duplicate preparation, conflicting leases, stale workspaces, stopping an additional process in the session cgroup, cleanup and reuse, and the TCP probe over container loopback. They do not verify a cloud VM pair, network throughput, cloud permissions, or the cloud command agent. The kernel, CPU, memory, and NIC reflect Docker's Linux host.
+```powershell
+./guest/verify-workload.ps1 -MagicOnionDirectory C:/github/cysharp/MagicOnion
+# Reuse the published files on subsequent runs:
+./guest/verify-workload.ps1 -MagicOnionDirectory C:/github/cysharp/MagicOnion -SkipPublish
+```
+
+The workload script downloads and checks the pinned runtime, publishes server/client with that runtime version, packages their output, and seeds an image-local archive cache. It runs two short unary workloads on the same container pair with cleanup between leases. Containers use private IPv4 addresses on an internal Docker network. This tests real RPC execution, not throughput. It does not upload artifacts or verify live Blob downloads. No Datadog credentials or external result-upload step are supplied.
+
+Both scripts require a development Docker engine: systemd containers use `--privileged`, a private cgroup namespace, and tmpfs, without host directories, host cgroup mounts, or the Docker socket. Run only trusted source and artifacts. Finally blocks attempt container/network removal, including partially failed startup; Docker daemon failure can still prevent removal and is reported. Images and ignored `guest/.work` publish/cache files remain for subsequent runs. The CPU/kernel/NIC reflect Docker's host and are not a cloud performance baseline. Cloud permissions, VM agents and real network throughput require separate verification.

@@ -7,7 +7,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Guest test image build failed.' }
 try {
     & docker run -d --name $containerName --label cysharp.local-test=benchmark-guest --privileged --cgroupns=private --tmpfs /run --tmpfs /run/lock $imageName
     if ($LASTEXITCODE -ne 0) { throw 'Guest test container startup failed.' }
-    & docker exec -w /opt/benchmark-guest $containerName python3 -m unittest -v test_benchmark_guest
+    & docker exec -w /opt/benchmark-guest $containerName python3 -m unittest -v test_benchmark_guest test_workload
     if ($LASTEXITCODE -ne 0) { throw 'Guest protocol tests failed.' }
     & docker exec -w /opt/benchmark-guest $containerName python3 test_systemd_guest.py -v
     if ($LASTEXITCODE -ne 0) { throw 'Guest systemd tests failed.' }

@@ -1,6 +1,6 @@
 FROM mcr.microsoft.com/dotnet/runtime:10.0-noble
 ENV container=docker
 RUN apt-get update && apt-get install -y --no-install-recommends systemd systemd-sysv dbus python3 util-linux procps iproute2 && rm -rf /var/lib/apt/lists/*
-COPY benchmark_guest.py test_benchmark_guest.py test_systemd_guest.py /opt/benchmark-guest/
+COPY benchmark_guest.py docker_workload.py test_benchmark_guest.py test_systemd_guest.py test_workload.py runtime.json /opt/benchmark-guest/
 STOPSIGNAL SIGRTMIN+3
 CMD ["/sbin/init"]

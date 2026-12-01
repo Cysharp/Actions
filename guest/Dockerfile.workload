@@ -1,0 +1,8 @@
+FROM ubuntu:24.04
+ENV container=docker
+RUN apt-get update && apt-get install -y --no-install-recommends systemd systemd-sysv dbus python3 util-linux procps iproute2 ca-certificates libicu74 libssl3t64 zlib1g libstdc++6 && rm -rf /var/lib/apt/lists/*
+COPY benchmark_guest.py /opt/benchmark-guest/
+COPY .work/cache/ /var/cache/benchmark-guest/
+RUN chmod 700 /var/cache/benchmark-guest
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]

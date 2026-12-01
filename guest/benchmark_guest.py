@@ -2,6 +2,8 @@
 
 import base64
 import glob
+import gzip
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -10,24 +12,58 @@ import re
 import socket
 import subprocess
 import sys
+import shutil
+import tarfile
+import tempfile
 import time
+import urllib.request
+import urllib.parse
 
 
 def validate_request(request):
-    if set(request) != {"environmentId", "operationId", "epoch", "role", "action", "runId", "leaseId"}:
+    required = {"environmentId", "operationId", "epoch", "role", "action", "runId", "leaseId"}
+    if not required <= set(request) or set(request) - required - {"runtime", "launch"}:
         raise ValueError("invalid request")
     for key in ("environmentId", "operationId", "runId", "leaseId"):
         if not isinstance(request[key], str) or not re.fullmatch("[0-9a-f]{32}", request[key]):
             raise ValueError("invalid identifier")
     if type(request["epoch"]) is not int or not 1 <= request["epoch"] <= 2**63 - 1:
         raise ValueError("invalid epoch")
-    if request["role"] not in ("server", "client") or request["action"] not in ("validate", "bind", "clean"):
+    if request["role"] not in ("server", "client") or request["action"] not in ("validate", "bind", "clean", "execute"):
         raise ValueError("invalid operation")
+    runtime = request.get("runtime")
+    if runtime is not None:
+        if set(runtime) != {"version", "url", "sha512"} or not re.fullmatch(r"10\.0\.[0-9]{1,3}", runtime["version"]):
+            raise ValueError("invalid runtime")
+        if runtime["url"] != f'https://builds.dotnet.microsoft.com/dotnet/aspnetcore/Runtime/{runtime["version"]}/aspnetcore-runtime-{runtime["version"]}-linux-x64.tar.gz' or not re.fullmatch("[0-9a-f]{128}", runtime["sha512"]):
+            raise ValueError("invalid runtime source")
+    launch = request.get("launch")
+    if launch is not None:
+        if runtime is None or request["action"] not in ("bind", "execute") or set(launch) != {"artifact", "benchmark", "maximumSeconds"}:
+            raise ValueError("invalid launch")
+        artifact = launch["artifact"]
+        if set(artifact) != {"url", "sha256"} or not re.fullmatch("[0-9a-f]{64}", artifact["sha256"]):
+            raise ValueError("invalid artifact")
+        url = urllib.parse.urlsplit(artifact["url"])
+        if len(artifact["url"]) > 256 or url.scheme != "https" or not url.hostname or not url.hostname.endswith(".blob.core.windows.net") or url.port not in (None, 443) or url.username or url.password or url.query or url.fragment or url.path != "/benchmarks/" + artifact["sha256"] + ".tar.gz":
+            raise ValueError("invalid artifact source")
+        benchmark = launch["benchmark"]
+        if set(benchmark) != {"scenario", "serialization", "protocol", "streams", "channels", "warmupSeconds", "measurementSeconds", "iterations"} or benchmark["scenario"] not in ("unary", "streaminghub") or benchmark["serialization"] not in ("messagepack", "memorypack") or benchmark["protocol"] != "h2c":
+            raise ValueError("unsupported benchmark")
+        for key, low, high in (("streams", 1, 256), ("channels", 1, 10000), ("warmupSeconds", 0, 300), ("measurementSeconds", 1, 600), ("iterations", 1, 5)):
+            if type(benchmark[key]) is not int or not low <= benchmark[key] <= high:
+                raise ValueError("invalid benchmark limits")
+        if type(launch["maximumSeconds"]) is not int or not 1 <= launch["maximumSeconds"] <= 1800:
+            raise ValueError("invalid execution deadline")
+        if benchmark["streams"] * benchmark["channels"] > 10000 or benchmark["iterations"] * (benchmark["warmupSeconds"] + benchmark["measurementSeconds"]) >= launch["maximumSeconds"]:
+            raise ValueError("invalid measurement budget")
+    if request["action"] == "execute" and launch is None:
+        raise ValueError("launch required")
 
 
 def execute(request, state, ops, save):
     validate_request(request)
-    rank = {"validate": 0, "bind": 1, "clean": 2}
+    rank = {"validate": 0, "bind": 1, "execute": 2, "clean": 3}
     if state:
         prior = state["request"]
         if (prior["environmentId"], prior["role"]) != (request["environmentId"], request["role"]):
@@ -44,21 +80,33 @@ def execute(request, state, ops, save):
             report = state.get("report", {})
             if not (prior["action"] == "validate" and report.get("networkVerified") or prior["action"] == "clean" and report.get("clean")):
                 raise ValueError("unclean session")
+        if request["action"] == "execute" and request != prior:
+            if prior["action"] != "bind" or not state.get("report", {}).get("sessionReady") or request.get("launch") != prior.get("launch") or request.get("runtime") != prior.get("runtime"):
+                raise ValueError("session not prepared")
     elif request["action"] != "validate":
         raise ValueError("inspection required")
     next_state = {"request": request, "cgroup": state.get("cgroup") if state else None}
     save(next_state)
+    if request.get("runtime"):
+        ops.install_runtime(request["runtime"])
     facts = ops.inspect()
-    network = ready = clean = False
+    network = ready = clean = executed = False
     if request["action"] == "validate":
         network = ops.probe(request["role"], request["environmentId"])
     elif request["action"] == "bind":
+        if request.get("launch"):
+            ops.stage(request["leaseId"], request["role"], request["launch"])
         next_state["cgroup"] = ops.prepare(request["leaseId"])
         ready = True
+    elif request["action"] == "execute":
+        next_state["cgroup"] = ops.run(request["leaseId"], request["role"], request["launch"])
+        executed = True
     else:
         clean = ops.clean(next_state["cgroup"])
+        if request.get("runtime"):
+            ops.remove_artifact(request["leaseId"])
     report = {"schemaVersion": 1, "request": request, "facts": facts,
-              "networkVerified": network, "sessionReady": ready, "clean": clean}
+              "networkVerified": network, "sessionReady": ready, "clean": clean, "executionSucceeded": executed}
     next_state["report"] = report
     save(next_state)
     return report
@@ -67,6 +115,178 @@ def execute(request, state, ops, save):
 class LinuxOperations:
     unit = "benchmark-workload.service"
     workspace = Path("/run/benchmark-workload")
+    runtime_path = None
+    cache = Path("/var/cache/benchmark-guest")
+    artifacts = Path("/opt/benchmark-artifacts")
+
+    @staticmethod
+    def unpack(archive, destination):
+        # Bound decompression and metadata reads before tarfile parses extended headers.
+        with tempfile.TemporaryFile() as raw:
+            with gzip.open(archive, "rb") as compressed:
+                length = 0
+                while chunk := compressed.read(1024 * 1024):
+                    length += len(chunk)
+                    if length > 1024**3 + 20 * 1024**2:
+                        raise ValueError("archive too large")
+                    raw.write(chunk)
+            raw.seek(0)
+            class BoundedReader:
+                def read(self, size):
+                    if size < 0 or size > 1024 * 1024:
+                        raise ValueError("archive too large")
+                    return raw.read(size)
+
+                def seek(self, *args):
+                    return raw.seek(*args)
+
+                def tell(self):
+                    return raw.tell()
+
+            with tarfile.open(fileobj=BoundedReader(), mode="r:") as source:
+                LinuxOperations.extract(source, destination)
+
+    @staticmethod
+    def extract(source, destination):
+        seen = set()
+        total = 0
+        for item in source:
+            total += item.size
+            if len(seen) >= 20000 or total > 1024**3:
+                raise ValueError("archive too large")
+            target = (destination / item.name).resolve()
+            if (target != destination and destination not in target.parents) or target in seen or item.issparse() or not (item.isfile() or item.isdir()):
+                raise ValueError("unsafe archive member")
+            seen.add(target)
+            if item.isdir():
+                target.mkdir(parents=True, exist_ok=True)
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with source.extractfile(item) as input_file, target.open("xb") as output:
+                    shutil.copyfileobj(input_file, output)
+                target.chmod(0o755 if item.mode & 0o111 else 0o644)
+
+    def archive(self, url, digest, algorithm):
+        self.cache.mkdir(parents=True, exist_ok=True, mode=0o700)
+        path = self.cache / (digest + ".tar.gz")
+        if not path.exists():
+            class NoRedirect(urllib.request.HTTPRedirectHandler):
+                def redirect_request(self, *args, **kwargs):
+                    raise ValueError("redirect rejected")
+            temporary = path.with_suffix(".partial")
+            try:
+                with urllib.request.build_opener(NoRedirect).open(url, timeout=45) as response, temporary.open("xb") as output:
+                    count = 0
+                    while chunk := response.read(1024 * 1024):
+                        count += len(chunk)
+                        if count > 256 * 1024**2:
+                            raise ValueError("download too large")
+                        output.write(chunk)
+                temporary.replace(path)
+            finally:
+                temporary.unlink(missing_ok=True)
+        if path.is_symlink() or path.stat().st_size > 256 * 1024**2:
+            raise ValueError("unsafe archive")
+        with path.open("rb") as stream:
+            actual = hashlib.file_digest(stream, algorithm).hexdigest()
+        if actual != digest:
+            raise ValueError("archive digest mismatch")
+        return path
+
+    def install_runtime(self, runtime):
+        destination = Path("/opt/benchmark-runtime") / runtime["sha512"]
+        if not destination.exists():
+            if shutil.which("cloud-init"):
+                self.command("cloud-init", "status", "--wait")
+            archive = self.archive(runtime["url"], runtime["sha512"], "sha512")
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=destination.parent) as staging:
+                root = Path(staging)
+                self.unpack(archive, root)
+                versions = self.command(str(root / "dotnet"), "--list-runtimes").stdout
+                for name in ("Microsoft.NETCore.App", "Microsoft.AspNetCore.App"):
+                    if not any(line.startswith(name + " " + runtime["version"] + " [") for line in versions.splitlines()):
+                        raise ValueError("runtime version mismatch")
+                root.chmod(0o755)
+                root.rename(destination)
+        self.runtime_path = destination / "dotnet"
+
+    def stage(self, lease, role, launch):
+        self.artifacts.mkdir(parents=True, exist_ok=True, mode=0o755)
+        destination = self.artifacts / lease
+        digest = launch["artifact"]["sha256"]
+        if destination.exists():
+            if (destination / ".digest").read_text() != digest:
+                raise ValueError("artifact conflict")
+            return
+        archive = self.archive(launch["artifact"]["url"], digest, "sha256")
+        with tempfile.TemporaryDirectory(dir=self.artifacts) as staging:
+            root = Path(staging)
+            self.unpack(archive, root)
+            entry = "PerformanceTest." + role.capitalize() + ".dll"
+            if not (root / entry).is_file():
+                raise ValueError("entry point missing")
+            (root / ".digest").write_text(digest)
+            root.chmod(0o755)
+            root.rename(destination)
+
+    def remove_artifact(self, lease):
+        destination = self.artifacts / lease
+        if destination.is_symlink():
+            raise ValueError("unsafe artifact directory")
+        if destination.exists():
+            shutil.rmtree(destination)
+
+    def run(self, lease, role, launch):
+        destination = self.artifacts / lease
+        if (destination / ".digest").read_text() != launch["artifact"]["sha256"] or not self.runtime_path:
+            raise ValueError("artifact not prepared")
+        intent = destination / ".started"
+        # An uncertain launch must not execute the workload a second time.
+        with intent.open("x") as stream:
+            stream.write(lease)
+            stream.flush()
+            os.fsync(stream.fileno())
+        directory = os.open(destination, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+        self.clean(None)
+        benchmark = launch["benchmark"]
+        arguments = [str(self.runtime_path), str(destination / ("PerformanceTest." + role.capitalize() + ".dll"))]
+        if role == "server":
+            arguments += ["--protocol", "h2c", "--serialization", benchmark["serialization"]]
+        else:
+            deadline = time.monotonic() + 60
+            while True:
+                try:
+                    with socket.create_connection(("10.42.0.4", 5000), timeout=1):
+                        break
+                except OSError:
+                    if time.monotonic() >= deadline:
+                        raise TimeoutError("server unavailable")
+                    time.sleep(0.2)
+            arguments += ["--scenario", benchmark["scenario"], "--url", "http://10.42.0.4:5000",
+                          "--protocol", "h2c", "--serialization", benchmark["serialization"],
+                          "--warmup", str(benchmark["warmupSeconds"]), "--duration", str(benchmark["measurementSeconds"]),
+                          "--streams", str(benchmark["streams"]), "--channels", str(benchmark["channels"]),
+                          "--rounds", str(benchmark["iterations"])]
+        group = self.prepare(lease, arguments, launch["maximumSeconds"] + 30)
+        if role == "client":
+            deadline = time.monotonic() + launch["maximumSeconds"]
+            while time.monotonic() < deadline:
+                values = self.command("systemctl", "show", self.unit, "--property=ActiveState,Result,ExecMainStatus").stdout
+                props = dict(line.split("=", 1) for line in values.splitlines() if "=" in line)
+                if props.get("ActiveState") == "active" and props.get("Result") == "success" and props.get("ExecMainStatus") == "0":
+                    substate = self.command("systemctl", "show", self.unit, "--property=SubState", "--value").stdout.strip()
+                    if substate == "exited":
+                        return group
+                if props.get("ActiveState") in ("failed", "inactive"):
+                    raise ValueError("benchmark failed")
+                time.sleep(0.2)
+            raise TimeoutError("benchmark deadline")
+        return group
 
     @staticmethod
     def command(*args, check=True):
@@ -77,7 +297,7 @@ class LinuxOperations:
         cpu = {x["field"].rstrip(":"): x["data"] for x in rows}
         os_info = dict(line.split("=", 1) for line in Path("/etc/os-release").read_text().splitlines() if "=" in line)
         memory = int(re.search(r"^MemTotal:\s+(\d+)", Path("/proc/meminfo").read_text(), re.M)[1]) // 1024
-        runtimes = [" ".join(line.split()[:2]) for line in self.command("dotnet", "--list-runtimes").stdout.splitlines()]
+        runtimes = [" ".join(line.split()[:2]) for line in self.command(str(self.runtime_path or "dotnet"), "--list-runtimes").stdout.splitlines()]
         return {"cpuModel": cpu["Model name"], "cpuFamily": cpu["CPU family"], "cpuModelNumber": cpu["Model"],
                 "cpuStepping": cpu["Stepping"], "logicalProcessors": int(cpu["CPU(s)"]), "memoryMiB": memory,
                 "architecture": platform.machine(), "os": os_info["ID"].strip('"'), "osVersion": os_info["VERSION_ID"].strip('"'),
@@ -118,13 +338,17 @@ class LinuxOperations:
             raise ValueError("unit status unavailable")
         return dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
 
-    def prepare(self, lease):
+    def prepare(self, lease, arguments=None, maximum_seconds=1800):
         props = self.properties()
         description = "Benchmark session " + lease
         if props.get("LoadState") == "not-found":
             if self.workspace.exists() or self.workspace.is_symlink():
                 raise ValueError("workspace remains")
             self.command("systemd-run", "--unit=" + self.unit, "--description=" + description,
+                         "--property=Type=exec", "--property=RemainAfterExit=yes",
+                         "--property=RuntimeMaxSec=" + str(maximum_seconds),
+                         "--setenv=DOTNET_ROLL_FORWARD=Disable", "--setenv=DOTNET_CLI_TELEMETRY_OPTOUT=1",
+                         "--setenv=DOTNET_EnableDiagnostics=0",
                          "--property=DynamicUser=yes", "--property=RuntimeDirectory=benchmark-workload",
                          "--property=RuntimeDirectoryMode=0700", "--property=RuntimeDirectoryPreserve=no",
                          "--property=WorkingDirectory=/run/benchmark-workload", "--property=NoNewPrivileges=yes",
@@ -134,7 +358,8 @@ class LinuxOperations:
                          "--property=RestrictNamespaces=yes", "--property=RestrictSUIDSGID=yes",
                          "--property=CapabilityBoundingSet=", "--property=InaccessiblePaths=/run/dbus /run/systemd/private /run/user",
                          "--property=KillMode=control-group", "--property=TimeoutStopSec=20",
-                         "--property=Restart=no", "--property=Delegate=no", "/usr/bin/sleep", "infinity")
+                         "--property=Restart=no", "--property=Delegate=no", "--",
+                         *(arguments or ["/usr/bin/sleep", "infinity"]))
             props = self.properties()
         if props.get("Description") != description or props.get("ActiveState") != "active" or props.get("DynamicUser") != "yes" \
                 or props.get("NoNewPrivileges") != "yes" or props.get("KillMode") != "control-group" or not props.get("ControlGroup"):
@@ -163,7 +388,7 @@ class LinuxOperations:
 
 def main():
     import fcntl
-    if os.geteuid() != 0 or len(sys.argv) != 2 or len(sys.argv[1]) > 2048:
+    if os.geteuid() != 0 or len(sys.argv) != 2 or len(sys.argv[1]) > 8192:
         raise ValueError("invalid invocation")
     request = json.loads(base64.b64decode(sys.argv[1], validate=True))
     validate_request(request)

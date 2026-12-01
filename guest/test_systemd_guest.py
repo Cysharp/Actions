@@ -5,10 +5,12 @@ from pathlib import Path
 import subprocess
 import time
 import unittest
+import sys
 
 from benchmark_guest import LinuxOperations
 
 
+@unittest.skipUnless(sys.platform == "linux", "Requires Linux with systemd")
 class SystemdTests(unittest.TestCase):
     def setUp(self):
         self.ops = LinuxOperations()
