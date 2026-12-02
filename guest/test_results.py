@@ -40,6 +40,15 @@ class ResultTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 parse_measurements(REPORT + invalid, 1, lease)
 
+    def test_broadcast_counters_are_lease_bound_and_distinct(self):
+        lease = "a" * 32
+        line = f"Broadcast measurement: {lease} 150 1500000 1480000\n"
+        report, = parse_measurements(REPORT + line, 1, lease)
+        self.assertEqual(dict(serverMessages=150, serverEstimatedSends=1500000, clientReceived=1480000), report["broadcast"])
+        for invalid in (line + line, line.replace(lease, "b" * 32), line.replace("1500000", "149")):
+            with self.assertRaises(ValueError):
+                parse_measurements(REPORT + invalid, 1, lease)
+
     def test_maximum_timeline_fits_guest_output(self):
         random_values = random.Random(0)
         rows = []

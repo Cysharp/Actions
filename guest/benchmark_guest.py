@@ -139,6 +139,15 @@ def parse_measurements(text, iterations, lease=None):
                 current["server"] = dict(elapsedSeconds=elapsed, samples=samples, maxCpuPercent=cpu_max,
                                          avgCpuPercent=cpu_avg, maxMemoryMb=memory_max, avgMemoryMb=memory_avg)
                 continue
+            if label == "Broadcast measurement" and lease is not None:
+                match = re.fullmatch(r" ([0-9a-f]{32}) ([0-9]{1,12}) ([0-9]{1,12}) ([0-9]{1,12})", value)
+                if not match or match[1] != lease or "broadcast" in current:
+                    raise ValueError("invalid broadcast measurement")
+                messages, sends, received = map(int, match.groups()[1:])
+                if not 0 < messages <= sends or received <= 0:
+                    raise ValueError("incomplete broadcast measurement")
+                current["broadcast"] = dict(serverMessages=messages, serverEstimatedSends=sends, clientReceived=received)
+                continue
             if label == "Server windows" and lease is not None:
                 encoded = value.strip()
                 server = current.get("server")

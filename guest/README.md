@@ -99,3 +99,5 @@ python guest/docker_workload.py --client-package guest/.work/compare-client --se
 ```
 
 The comparison harness uses the repository build manifest and cache from the standard workload check. It measures repository and both NuGet variants on one isolated pair. The build-only workflow uses the variant derived from the public configuration. A publication job accepts one variant per package and matches the build metadata before uploading.
+
+Use `--expanded` with the comparison packages to run Broadcast at 10,000 channels (one stream per channel) and both NuGet variants with Unary and StreamingHub over h2 and h3. Use `--repository-package` when the repository build is outside the default cache. The expanded check requires a Broadcast count in the report and prints the server estimate and client receive count separately.

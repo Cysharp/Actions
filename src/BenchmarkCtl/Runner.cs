@@ -110,15 +110,9 @@ internal sealed class Runner(ApiClient api, TimeSpan poll, TimeSpan heartbeat)
         if (value.GetProperty("runId").GetString() != state.RunId || value.GetProperty("configurationDigest").GetString() != state.ConfigurationDigest
             || value.GetProperty("targetCommit").GetString() != state.Request.GetProperty("target").GetProperty("commit").GetString()
             || !Receipt.Hex(value.GetProperty("digest").GetString(), 64)) throw new ApiFault("InvalidResult");
-        var measurements = value.GetProperty("measurements").EnumerateArray().Select(x => new
-        {
-            requestsPerSecond = Number(x, "requestsPerSecond"),
-            meanLatencyMs = Number(x, "meanLatencyMs"),
-            p99LatencyMs = Number(x, "p99LatencyMs"),
-            maxCpuPercent = Number(x, "maxCpuPercent"),
-            maxMemoryMb = Number(x, "maxMemoryMb"),
-            server = ServerMeasurement(x)
-        }).ToArray();
+        var measurements = value.GetProperty("measurements").EnumerateArray().Select(x => new ResultRound(
+            Number(x, "requestsPerSecond"), Number(x, "meanLatencyMs"), Number(x, "p99LatencyMs"),
+            Number(x, "maxCpuPercent"), Number(x, "maxMemoryMb"), ServerMeasurement(x), BroadcastMeasurement(x))).ToArray();
         if (measurements.Length is < 1 or > 5) throw new ApiFault("InvalidResult");
         return JsonSerializer.SerializeToElement(new
         {
@@ -129,6 +123,22 @@ internal sealed class Runner(ApiClient api, TimeSpan poll, TimeSpan heartbeat)
             measurements
         }, Receipt.Json);
     }
+    private sealed record ResultRound(double RequestsPerSecond, double MeanLatencyMs, double P99LatencyMs,
+        double MaxCpuPercent, double MaxMemoryMb, object? Server,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        object? Broadcast);
+
+    private static object? BroadcastMeasurement(JsonElement row)
+    {
+        if (!row.TryGetProperty("broadcast", out var counts) || counts.ValueKind == JsonValueKind.Null) return null;
+        var messages = counts.GetProperty("serverMessages").GetInt64();
+        var sends = counts.GetProperty("serverEstimatedSends").GetInt64();
+        var received = counts.GetProperty("clientReceived").GetInt64();
+        if (messages <= 0 || sends < messages || sends > 999_999_999_999 || received is <= 0 or > 999_999_999_999)
+            throw new ApiFault("InvalidResult");
+        return new { serverMessages = messages, serverEstimatedSends = sends, clientReceived = received };
+    }
+
     private static object? ServerMeasurement(JsonElement row)
     {
         if (!row.TryGetProperty("server", out var server) || server.ValueKind == JsonValueKind.Null) return null;
