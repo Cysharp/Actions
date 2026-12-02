@@ -35,8 +35,11 @@ class AdapterTests(unittest.TestCase):
             request = adapter.request(env)
             self.assertEqual('Cysharp/Actions', request['source']['repository'])
             self.assertEqual(2, request['source']['runAttempt'])
+            self.assertNotIn('branch', request['target'])
+            labeled = adapter.request(dict(env, BENCHMARK_TARGET_BRANCH='release/7.0'))
+            self.assertEqual({'repository': 'Cysharp/MagicOnion', 'commit': 'a'*40, 'branch': 'release/7.0'}, labeled['target'])
             self.assertNotEqual(request['source']['jobKey'], adapter.request(dict(env, BENCHMARK_JOB_KEY='matrix-1'))['source']['jobKey'])
-            for key, value in [('BENCHMARK_CONFIG_PATH','../secret.json'), ('BENCHMARK_CONFIG_COMMIT','main'), ('GITHUB_REPOSITORY','external/repo')]:
+            for key, value in [('BENCHMARK_CONFIG_PATH','../secret.json'), ('BENCHMARK_CONFIG_COMMIT','main'), ('GITHUB_REPOSITORY','external/repo'), ('BENCHMARK_TARGET_BRANCH','main,legend:forged')]:
                 with self.subTest(key=key), self.assertRaises(ValueError):
                     adapter.request(dict(env, **{key:value}))
             file.write_text('{"schemaVersion":1,"schemaVersion":2}')

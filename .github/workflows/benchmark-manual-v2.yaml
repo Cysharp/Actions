@@ -6,6 +6,10 @@ on:
         description: Exact MagicOnion SHA to build, publish and execute.
         required: true
         type: string
+      target-branch:
+        description: Optional target branch label for Datadog; SHA still selects the benchmark.
+        required: false
+        type: string
       configuration-commit:
         description: Exact Actions configuration SHA.
         required: true
@@ -108,6 +112,7 @@ jobs:
       id-token: write
     uses: ./.github/workflows/benchmark-execute-v2.yaml
     with:
+      target-branch: ${{ inputs.target-branch }}
       target-commit: ${{ inputs.target-commit }}
       configuration-commit: ${{ inputs.configuration-commit }}
       configuration-paths: ${{ needs.plan.outputs.configuration-paths }}

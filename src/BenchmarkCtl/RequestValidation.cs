@@ -8,7 +8,16 @@ internal static class RequestValidation
     {
         Unique(root);
         Shape(root, "configuration", "configSource", "target", "source");
-        var target = root.GetProperty("target"); Shape(target, "repository", "commit");
+        var target = root.GetProperty("target");
+        if (target.TryGetProperty("branch", out var branch))
+        {
+            Shape(target, "repository", "commit", "branch");
+            if (branch.GetString() is not { Length: >= 1 and <= 100 } text || !char.IsAsciiLetterOrDigit(text[0])
+                || text.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not ('.' or '_' or '/' or '-'))
+                || text.Contains("..") || text.Contains("//") || text.EndsWith('/') || text.EndsWith('.'))
+                throw new ApiFault("InvalidTarget");
+        }
+        else Shape(target, "repository", "commit");
         if (target.GetProperty("repository").GetString() != "Cysharp/MagicOnion" || !Receipt.Hex(target.GetProperty("commit").GetString(), 40)) throw new ApiFault("InvalidTarget");
         var config = root.GetProperty("configSource"); Shape(config, "commit", "path");
         if (!Receipt.Hex(config.GetProperty("commit").GetString(), 40) || config.GetProperty("path").GetString() is not { Length: > 0 and < 256 } path

@@ -1,6 +1,6 @@
 # Execution API v1 used by BenchmarkCtl
 
-All calls require a Bearer token for the execution audience/role and `Run-Proof` (43-character base64url encoding of 32 random bytes). A caller must be on the service's execution identity allowlist. Config, target and source values are data and grant no authorization.
+All calls require a Bearer token for the execution audience/role and `Run-Proof` (43-character base64url encoding of 32 random bytes). A caller must be on the service's execution identity allowlist. Config, target and source values are data and grant no authorization. The optional `target.branch` is the public target branch label for metrics, and is part of the idempotent request body. A fixed `target.commit` is still required. The caller owns branch-to-commit attribution. Omit the branch to use the detached-checkout label `HEAD`. Send only the short branch name, using up to 100 ASCII letters, digits, dots, underscores, slashes or hyphens. Begin with a letter or digit. Consecutive dots, consecutive slashes, and a trailing dot or slash are rejected.
 
 | Method / path | Input | Successful response |
 | --- | --- | --- |

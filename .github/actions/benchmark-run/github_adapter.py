@@ -67,7 +67,13 @@ def request(env):
     repository = env['GITHUB_REPOSITORY']
     if repository not in ('Cysharp/MagicOnion', 'Cysharp/Actions') or not env['GITHUB_RUN_ID'].isdigit():
         raise ValueError('unapproved request source')
-    return dict(configuration=config, configSource=dict(commit=env['BENCHMARK_CONFIG_COMMIT'], path=path), target=dict(repository='Cysharp/MagicOnion', commit=env['BENCHMARK_TARGET_COMMIT']), source=dict(repository=repository, workflowRunId=env['GITHUB_RUN_ID'], runAttempt=int(env['GITHUB_RUN_ATTEMPT']), jobKey=hashlib.sha256((env['BENCHMARK_JOB_KEY'] + '\n' + path).encode()).hexdigest()))
+    target = dict(repository='Cysharp/MagicOnion', commit=env['BENCHMARK_TARGET_COMMIT'])
+    branch = env.get('BENCHMARK_TARGET_BRANCH')
+    if branch:
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._/-]{0,99}', branch) or '..' in branch or '//' in branch or branch.endswith(('/', '.')):
+            raise ValueError('invalid target branch label')
+        target['branch'] = branch
+    return dict(configuration=config, configSource=dict(commit=env['BENCHMARK_CONFIG_COMMIT'], path=path), target=target, source=dict(repository=repository, workflowRunId=env['GITHUB_RUN_ID'], runAttempt=int(env['GITHUB_RUN_ATTEMPT']), jobKey=hashlib.sha256((env['BENCHMARK_JOB_KEY'] + '\n' + path).encode()).hexdigest()))
 
 
 def write_token(path, value):

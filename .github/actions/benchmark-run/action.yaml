@@ -13,6 +13,9 @@ inputs:
   target-commit:
     description: Exact MagicOnion commit with already published artifacts.
     required: true
+  target-branch:
+    description: Optional target branch label for Datadog.
+    required: false
   job-key:
     description: Unique caller and matrix key.
     required: true
@@ -54,6 +57,7 @@ runs:
         BENCHMARK_CONFIG_ROOT: ${{ inputs.configuration-root }}
         BENCHMARK_CONFIG_PATH: ${{ inputs.configuration-path }}
         BENCHMARK_CONFIG_COMMIT: ${{ inputs.configuration-commit }}
+        BENCHMARK_TARGET_BRANCH: ${{ inputs.target-branch }}
         BENCHMARK_TARGET_COMMIT: ${{ inputs.target-commit }}
         BENCHMARK_JOB_KEY: ${{ inputs.job-key }}
         BENCHMARK_ENDPOINT: ${{ inputs.endpoint }}

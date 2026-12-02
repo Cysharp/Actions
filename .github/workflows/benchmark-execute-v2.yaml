@@ -6,6 +6,10 @@ on:
         description: Exact MagicOnion SHA with previously published artifacts.
         required: true
         type: string
+      target-branch:
+        description: Optional target branch label for Datadog; SHA still selects the benchmark.
+        required: false
+        type: string
       configuration-commit:
         description: Exact Actions configuration SHA, independent from control code.
         required: true
@@ -75,6 +79,7 @@ jobs:
           configuration-path: ${{ matrix.configuration }}
           configuration-commit: ${{ inputs.configuration-commit }}
           target-commit: ${{ inputs.target-commit }}
+          target-branch: ${{ inputs.target-branch }}
           job-key: ${{ inputs.job-key }}-${{ strategy.job-index }}
           endpoint: ${{ vars.BENCHMARK_EXECUTION_ENDPOINT }}
           tenant-id: ${{ vars.BENCHMARK_TENANT_ID }}
