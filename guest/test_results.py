@@ -1,9 +1,13 @@
+import base64
+import gzip
+import json
+import random
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from benchmark_guest import parse_measurements
+from benchmark_guest import encode_report, parse_measurements
 from docker_workload import save_result
 
 
@@ -35,6 +39,21 @@ class ResultTests(unittest.TestCase):
         for invalid in (server + server, server.replace(lease, "b" * 32)):
             with self.assertRaises(ValueError):
                 parse_measurements(REPORT + invalid, 1, lease)
+
+    def test_maximum_timeline_fits_guest_output(self):
+        random_values = random.Random(0)
+        rows = []
+        for _ in range(5):
+            row = parse_measurements(REPORT, 1)[0]
+            row["server"] = dict(elapsedSeconds=300.5, samples=3005, maxCpuPercent=99.9977,
+                                 avgCpuPercent=55.5555, maxMemoryMb=16535.1234, avgMemoryMb=12354.6543,
+                                 windows=base64.b64encode(random_values.randbytes(8 + 31 * 10)).decode())
+            rows.append(row)
+        report = dict(measurements=rows, request="request" * 120, facts="facts" * 100)
+        encoded = encode_report(report)
+        self.assertLessEqual(len(encoded), 4096)
+        self.assertTrue(encoded.startswith("G1:"))
+        self.assertEqual(report, json.loads(gzip.decompress(base64.b64decode(encoded[3:]))))
 
     def test_failed_save_can_retry_without_changing_existing_result(self):
         with tempfile.TemporaryDirectory() as folder:

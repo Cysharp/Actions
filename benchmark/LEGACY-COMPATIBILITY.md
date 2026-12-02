@@ -16,8 +16,8 @@ This is an opt-in trial with a new baseline, not a drop-in replacement for ADE. 
 | expire-min, reuse, reuse_runid, benchmarkName suffix | Not converted into RG names. Allocation/reuse/idle/delete deadlines belong to the service. |
 | dotnet-version 10.0 | Pinned .NET 10.0.15; new VM/image/runtime baseline. |
 | validate true | Legacy switch requires a Datadog API key in the workload. The managed guest leaves it disabled. The sender will validate its own Datadog configuration. Explicit baseline acknowledgement required. |
-| tags / Datadog | Captured in inventory; not yet emitted by v2. |
-| server metrics | Updated workload and guest collect max/average CPU and memory for each round. The old 10-second Datadog time series is pending. |
+| tags / Datadog | Managed v2 exports measured timestamps and configuration tags through the management service. Legacy branch/legend mapping and live dashboard parity are pending. |
+| server metrics | Updated workload and guest collect max/average CPU and memory for each round. Updated workloads also record approximately 10-second windows and the trailing partial window. |
 | h2 / h3 | Blocked before publication. TLS/QUIC guest support remains work. |
 | ServerStreaming / Broadcast | Blocked; no substitution with StreamingHub. |
 | UseNuGetClient / UseNuGetServer | Blocked; version 6.1.4 is not replaced by repository build. |

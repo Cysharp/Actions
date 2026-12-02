@@ -76,12 +76,18 @@ def main():
                             benchmark=dict(scenario="unary", serialization="messagepack", protocol="h2c",
                                            streams=1, channels=1, warmupSeconds=1, measurementSeconds=(5 if iteration == 0 else 12), iterations=2))
                     encoded = base64.b64encode(json.dumps(request).encode()).decode()
-                    result = json.loads(docker("exec", containers[role], "python3", "/opt/benchmark-guest/benchmark_guest.py", encoded))
+                    raw = docker("exec", containers[role], "python3", "/opt/benchmark-guest/benchmark_guest.py", encoded)
+                    def decode_report(raw):
+                        if raw.startswith("G1:"):
+                            import gzip
+                            return json.loads(gzip.decompress(base64.b64decode(raw[3:])))
+                        return json.loads(raw)
+                    result = decode_report(raw)
                     key = {"validate": "networkVerified", "bind": "sessionReady", "execute": "executionSucceeded", "clean": "clean"}[action]
                     assert result[key] is True, (role, action, result)
                     assert "Microsoft.NETCore.App " + pin["version"] in result["facts"]["runtimes"]
                     # A repeated operation must return the journaled result.
-                    repeat = json.loads(docker("exec", containers[role], "python3", "/opt/benchmark-guest/benchmark_guest.py", encoded))
+                    repeat = decode_report(docker("exec", containers[role], "python3", "/opt/benchmark-guest/benchmark_guest.py", encoded))
                     assert repeat == result
                     return role, result
                 with ThreadPoolExecutor(max_workers=2) as executor:
@@ -90,6 +96,7 @@ def main():
                     rounds = reports["client"]["measurements"]
                     assert len(rounds) == 2 and all(
                         row["server"]["samples"] >= 2 and row["server"]["maxMemoryMb"] > 0
+                        and len(base64.b64decode(row["server"]["windows"])) == (18 if iteration == 0 else 28)
                         and row["server"]["elapsedSeconds"] >= (5 if iteration == 0 else 12) * .95
                         for row in rounds
                     ), rounds

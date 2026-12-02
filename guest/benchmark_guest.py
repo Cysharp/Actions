@@ -139,6 +139,16 @@ def parse_measurements(text, iterations, lease=None):
                 current["server"] = dict(elapsedSeconds=elapsed, samples=samples, maxCpuPercent=cpu_max,
                                          avgCpuPercent=cpu_avg, maxMemoryMb=memory_max, avgMemoryMb=memory_avg)
                 continue
+            if label == "Server windows" and lease is not None:
+                encoded = value.strip()
+                server = current.get("server")
+                if server is None or "windows" in server or len(encoded) > 840:
+                    raise ValueError("invalid server windows")
+                packed = base64.b64decode(encoded, validate=True)
+                if len(packed) < 18 or len(packed) > 628 or (len(packed) - 8) % 10:
+                    raise ValueError("invalid server windows")
+                server["windows"] = encoded
+                continue
             if label.strip() not in fields:
                 continue
             key, unit = fields[label.strip()]
@@ -471,10 +481,16 @@ def main():
                 os.close(directory)
 
         result = execute(request, state, LinuxOperations(), save)
-        output = json.dumps(result, separators=(",", ":"))
-        if len(output) > 3500:
-            raise ValueError("report too large")
-        print(output)
+        print(encode_report(result))
+
+
+def encode_report(result):
+    output = json.dumps(result, separators=(",", ":"))
+    if len(output) > 3500:
+        output = "G1:" + base64.b64encode(gzip.compress(output.encode(), mtime=0)).decode("ascii")
+    if len(output) > 4096:
+        raise ValueError("report too large")
+    return output
 
 
 if __name__ == "__main__":
