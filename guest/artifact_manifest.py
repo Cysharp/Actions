@@ -79,4 +79,4 @@ def load(work, runtime):
 if __name__ == '__main__':
     import sys
     root = Path(__file__).resolve().parent
-    package(root / '.work', json.loads((root / 'runtime.json').read_text()), sys.argv[1], Path(sys.argv[2]) if len(sys.argv) > 2 else None)
+    package(Path(sys.argv[3]) if len(sys.argv) > 3 else root / '.work', json.loads((root / 'runtime.json').read_text()), sys.argv[1], Path(sys.argv[2]) if len(sys.argv) > 2 else None)

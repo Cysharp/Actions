@@ -45,3 +45,26 @@ A normal workload verification requires a clean, trusted MagicOnion checkout. It
 The client uses its existing `--report` option in the private session runtime directory. After successful exit, the helper reads at most 64 KiB from a regular file without following symlinks. It accepts exactly the requested rounds (1–5) and extracts only requestsPerSecond, meanLatencyMs, p99LatencyMs, maxCpuPercent and maxMemoryMb. These are client metrics. Missing, duplicate, malformed, negative and nonfinite values fail the guest operation. Raw report metadata and logs are not returned as results. This adapter depends on the existing MagicOnion report labels; format changes fail closed.
 
 The Docker workload check saves the measurements with run/environment/lease IDs, target commit and both artifact references under `guest/.work/results/<runId>.json` before cleanup. A duplicate save must match the existing bytes; it cannot replace a different result. The files remain after containers are removed. This short smoke test is not a performance baseline. A save error fails the harness and triggers container cleanup; scheduled save retries are tested in the management service. Cloud uploads and Datadog export are not connected.
+
+
+## Build and publish artifacts
+
+Build in a clean, trusted MagicOnion checkout with no publisher credential or federation permission:
+
+```powershell
+./guest/build-artifacts.ps1 -MagicOnionDirectory C:/github/cysharp/MagicOnion -OutputDirectory ./guest/.work/publisher-build
+```
+
+The output directory must be new. The script checks the source commit before and after publishing, pins the runtime, and creates deterministic server/client archives plus a manifest. Do not grant upload credentials to a job that runs untrusted PR code or MSBuild targets. The token check is a guard, not a sandbox: use separate build and publisher jobs/machines and restrict the publisher workflow/ref/environment.
+
+In a separate trusted publisher job, obtain a short-lived `Benchmark.Publish` token through the configured identity federation and set `BENCHMARK_PUBLISH_TOKEN` without logging it. Run only the trusted uploader; do not execute the uploaded source or binaries:
+
+```powershell
+python guest/upload_artifacts.py --work ./guest/.work/publisher-build --expected-commit <verified-source-commit> --runtime-id <approved-runtime-id> --endpoint https://<publisher-api>
+```
+
+No private repository checkout or PAT is required. The endpoint receives archive bytes and digest/runtime metadata; it chooses storage URLs itself. Each archive is limited to 64 MiB by this API. Redirects are rejected. Transport errors and 5xx responses retry the same content; conflicts and authorization failures stop. Source commit and runtime pin must match the separately verified build inputs. A signed token identifies the publisher, not the truth of arbitrary commit metadata.
+
+For local testing only, use `--endpoint http://localhost:5088/local-api/publisher --allow-local` with the local publisher token and matching runtime pin. The build and upload scripts never deploy Azure resources. Production federation, storage access, delivery and retention configuration remain separate setup steps.
+
+Tests: `python -m unittest discover -s guest -p test_upload_artifacts.py` and `python -m unittest discover -s guest -p test_artifact_manifest.py`.
