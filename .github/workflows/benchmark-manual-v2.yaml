@@ -15,9 +15,81 @@ on:
         default: '["benchmark/configs/unary.json"]'
         required: true
         type: string
+      legacy-suite:
+        description: Optional reviewed legacy suite name; replaces configuration-paths.
+        required: false
+        default: ''
+        type: string
+      accept-baseline-change:
+        description: Acknowledge documented timing/execution/metrics differences for a legacy trial.
+        required: false
+        default: false
+        type: boolean
 permissions: {}
 jobs:
+  plan:
+    if: ${{ github.repository == 'Cysharp/Actions' && github.ref == 'refs/heads/main' && vars.BENCHMARK_V2_ENABLED == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      authorized: ${{ steps.actor.outputs.authorized }}
+      configuration-paths: ${{ steps.plan.outputs.configuration-paths }}
+    steps:
+      - name: Validate approved revisions
+        shell: bash
+        env:
+          CONTROL_SHA: ${{ vars.BENCHMARK_CONTROL_SHA }}
+          CONFIG_SHA: ${{ inputs.configuration-commit }}
+          TARGET_SHA: ${{ inputs.target-commit }}
+        run: |
+          [[ "$CONTROL_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$CONFIG_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$TARGET_SHA" =~ ^[a-f0-9]{40}$ ]]
+      - name: Checkout trusted control code
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          repository: Cysharp/Actions
+          ref: ${{ vars.BENCHMARK_CONTROL_SHA }}
+          path: _benchmark-control
+          persist-credentials: false
+      - name: Check original actor
+        id: actor
+        # seiton: disable-next-line unpinned-uses
+        uses: ./_benchmark-control/.github/actions/benchmark-runnable
+        with:
+          username: ${{ github.actor }}
+      - name: Check retry actor
+        id: retry-actor
+        # seiton: disable-next-line unpinned-uses
+        uses: ./_benchmark-control/.github/actions/benchmark-runnable
+        with:
+          username: ${{ github.triggering_actor }}
+      - name: Reject unauthorized execution
+        if: ${{ steps.actor.outputs.authorized != 'true' || steps.retry-actor.outputs.authorized != 'true' }}
+        shell: bash
+        run: |
+          echo "Benchmark execution is not authorized." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+      - name: Checkout configuration data
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          repository: Cysharp/Actions
+          ref: ${{ inputs.configuration-commit }}
+          path: _benchmark-config
+          persist-credentials: false
+      - name: Resolve reviewed measurement conditions
+        id: plan
+        shell: bash
+        env:
+          BENCHMARK_CONFIG_ROOT: ${{ github.workspace }}/_benchmark-config
+          BENCHMARK_CONFIG_PATHS: ${{ inputs.configuration-paths }}
+          BENCHMARK_LEGACY_SUITE: ${{ inputs.legacy-suite }}
+          BENCHMARK_ACCEPT_CHANGES: ${{ inputs.accept-baseline-change }}
+        run: python3 _benchmark-control/benchmark/tools/suite_plan.py
   publish:
+    needs: plan
     if: ${{ github.repository == 'Cysharp/Actions' && github.ref == 'refs/heads/main' && vars.BENCHMARK_V2_ENABLED == 'true' }}
     permissions:
       contents: read
@@ -27,9 +99,9 @@ jobs:
     with:
       target-commit: ${{ inputs.target-commit }}
       configuration-commit: ${{ inputs.configuration-commit }}
-      configuration-paths: ${{ inputs.configuration-paths }}
+      configuration-paths: ${{ needs.plan.outputs.configuration-paths }}
   benchmark:
-    needs: publish
+    needs: [plan, publish]
     if: ${{ github.repository == 'Cysharp/Actions' && github.ref == 'refs/heads/main' && vars.BENCHMARK_V2_ENABLED == 'true' }}
     permissions:
       contents: read
@@ -38,5 +110,28 @@ jobs:
     with:
       target-commit: ${{ inputs.target-commit }}
       configuration-commit: ${{ inputs.configuration-commit }}
-      configuration-paths: ${{ inputs.configuration-paths }}
+      configuration-paths: ${{ needs.plan.outputs.configuration-paths }}
       job-key: manual
+  summary:
+    needs: [plan, publish, benchmark]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    permissions: {}
+    steps:
+      - name: Report stage outcomes
+        shell: bash
+        env:
+          PLAN: ${{ needs.plan.result }}
+          PUBLICATION: ${{ needs.publish.result }}
+          EXECUTION: ${{ needs.benchmark.result }}
+        run: |
+          {
+            echo '## Benchmark outcomes'
+            echo ''
+            echo '| Stage | Outcome |'
+            echo '| --- | --- |'
+            printf '| Plan / authorization | %s |\n' "$PLAN"
+            printf '| Build / publication | %s |\n' "$PUBLICATION"
+            printf '| Execution / result storage | %s |\n' "$EXECUTION"
+          } >> "$GITHUB_STEP_SUMMARY"

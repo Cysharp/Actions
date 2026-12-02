@@ -1,0 +1,4198 @@
+{
+  "sourceCommit": "219e76a812c2842e23ba789672d030c4f5ae83dd",
+  "sourceContracts": {
+    "perf/BenchmarkApp/PerformanceTest.Client/Program.cs": "dacc6426f0e2bc31f248775ed1f8d2fa6153c57d19b6cebcc39493304b9083e5",
+    ".github/scripts/benchmark-client-run.sh": "96a8b45202d008937071170d7d8deefc592fbcc6b2d253143fc2cb7346254ac7",
+    ".github/scripts/benchmark-server-run.sh": "60ed14255c7139aa6f644202418d0ecaf93f24f97c92715bbcd4b5902328e6d5",
+    ".github/scripts/benchmark-server-stop.sh": "e09d0fcacdb87a5c0197ad25be1b008e8b3886b1b65c6671573405a41755cdac"
+  },
+  "differences": [
+    "VM/OS and fixed .NET runtime form a new performance baseline.",
+    "CI becomes two separate requests; server lifetime and execution order differ.",
+    "Legacy --validate true, Datadog tags and server metrics are not yet carried by the guest contract.",
+    "ADE expiry/reuse names become service-managed leases and cleanup; no fixed RG is requested."
+  ],
+  "entries": {
+    "issue": {
+      "sha256": "30702c13a3079d3b949cbdbf8c2bebc3b64d73ca0a560e351982ae17ae157ec6",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x1,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x1,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 1,
+          "paths": [
+            "benchmark/configs/legacy/fdeeda5aba208902.json",
+            "benchmark/configs/legacy/abbd3e4712b4c0f5.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x28,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x28,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 2,
+          "paths": [
+            "benchmark/configs/legacy/b54612574e78cc03.json",
+            "benchmark/configs/legacy/a3432326c93f4518.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x28,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x28,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 3,
+          "paths": [
+            "benchmark/configs/legacy/b60188ce02512434.json",
+            "benchmark/configs/legacy/199a7014a2588d41.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x1,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x1,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 4,
+          "paths": [
+            "benchmark/configs/legacy/ffe05c4714ce6397.json",
+            "benchmark/configs/legacy/36409abf219dff0d.json"
+          ]
+        }
+      ]
+    },
+    "schedule": {
+      "sha256": "0e9effb5fa7e9513fa5072dbbb2e75e0528f5961a5aad67810c7f683a278aeaf",
+      "branches": [
+        {
+          "suffix": "",
+          "branch": "main",
+          "config": "./perf/BenchmarkApp/configs/schedule_messagepack.yaml"
+        },
+        {
+          "suffix": "-1",
+          "branch": "main",
+          "config": "./perf/BenchmarkApp/configs/schedule_memorypack.yaml"
+        },
+        {
+          "suffix": "-2",
+          "branch": "main",
+          "config": "./perf/BenchmarkApp/configs/schedule_serverstreaming.yaml"
+        },
+        {
+          "suffix": "-3",
+          "branch": "main",
+          "config": "./perf/BenchmarkApp/configs/workflow_dispatch_messagepack_h2c_nugetclient.yaml"
+        },
+        {
+          "suffix": "-4",
+          "branch": "main",
+          "config": "./perf/BenchmarkApp/configs/workflow_dispatch_messagepack_h2c_nugetserver.yaml"
+        },
+        {
+          "suffix": "-5",
+          "branch": "main",
+          "config": "./perf/BenchmarkApp/configs/schedule_broadcast_messagepack.yaml"
+        }
+      ]
+    },
+    "schedule_broadcast_memorypack": {
+      "sha256": "fdf8ae2b2fc6aea8948cec2892ee79fe01c7aef7ba83fb0906ec146c0797cc23",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "Broadcast30Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "5000",
+            "--streams": "1",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:1x5000,protocol:h2c,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:1x5000,protocol:h2c,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario Broadcast30Fps"
+          ],
+          "job": 1,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "Broadcast15Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "10000",
+            "--streams": "1",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:1x10000,protocol:h2c,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:1x10000,protocol:h2c,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario Broadcast15Fps"
+          ],
+          "job": 2,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "Broadcast60Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "5000",
+            "--streams": "1",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:1x5000,protocol:h2,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:1x5000,protocol:h2,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2",
+            "scenario Broadcast60Fps"
+          ],
+          "job": 3,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "Broadcast15Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "10000",
+            "--streams": "1",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:1x5000,protocol:h2,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:1x5000,protocol:h2,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2",
+            "scenario Broadcast15Fps"
+          ],
+          "job": 4,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "Broadcast60Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "500",
+            "--streams": "1",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:1x5000,protocol:h3,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:1x5000,protocol:h3,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3",
+            "scenario Broadcast60Fps"
+          ],
+          "job": 5,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "Broadcast15Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "10000",
+            "--streams": "1",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:1x10000,protocol:h3,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:1x10000,protocol:h3,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3",
+            "scenario Broadcast15Fps"
+          ],
+          "job": 6,
+          "paths": []
+        }
+      ]
+    },
+    "schedule_broadcast_messagepack": {
+      "sha256": "bb993c4c5dd8f43baecdec1820231391e57e7dbeffd7f2e29055f8c878f31739",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "Broadcast30Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "5000",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x5000,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x5000,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 20,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario Broadcast30Fps"
+          ],
+          "job": 1,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "Broadcast15Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "10000",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x10000,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x10000,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 20,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario Broadcast15Fps"
+          ],
+          "job": 2,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "Broadcast60Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "5000",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x5000,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x5000,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 20,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2",
+            "scenario Broadcast60Fps"
+          ],
+          "job": 3,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "Broadcast15Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "10000",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x5000,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x5000,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 20,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2",
+            "scenario Broadcast15Fps"
+          ],
+          "job": 4,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "Broadcast60Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "500",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x5000,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x5000,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 20,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3",
+            "scenario Broadcast60Fps"
+          ],
+          "job": 5,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "Broadcast15Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "10000",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x10000,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x10000,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 20,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3",
+            "scenario Broadcast15Fps"
+          ],
+          "job": 6,
+          "paths": []
+        }
+      ]
+    },
+    "schedule_memorypack": {
+      "sha256": "d50b985fd25ffdccd1340580f3e7324b5093f646fdae2b99e21d1580d1dc24eb",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:1x1,protocol:h2c,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:1x1,protocol:h2c,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 1,
+          "paths": [
+            "benchmark/configs/legacy/44cfe80975157311.json",
+            "benchmark/configs/legacy/bb9ae8b60408babb.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:1x28,protocol:h2c,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:1x28,protocol:h2c,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 2,
+          "paths": [
+            "benchmark/configs/legacy/97496c9738a90883.json",
+            "benchmark/configs/legacy/dd52ec79ca39d55d.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "28",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:28x1,protocol:h2c,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:28x1,protocol:h2c,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 3,
+          "paths": [
+            "benchmark/configs/legacy/6f4ef655cba93618.json",
+            "benchmark/configs/legacy/4072f241ef5d027c.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:70x1,protocol:h2c,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:70x1,protocol:h2c,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 4,
+          "paths": [
+            "benchmark/configs/legacy/08379b69f75432c7.json",
+            "benchmark/configs/legacy/f3a8c4abbe8606cb.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:70x28,protocol:h2c,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:70x28,protocol:h2c,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 5,
+          "paths": [
+            "benchmark/configs/legacy/dccc4b7b0e5b4177.json",
+            "benchmark/configs/legacy/eb2c5cb28fbb904e.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:1x1,protocol:h2,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:1x1,protocol:h2,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2"
+          ],
+          "job": 6,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:1x28,protocol:h2,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:1x28,protocol:h2,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2"
+          ],
+          "job": 7,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "28",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:28x1,protocol:h2,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:28x1,protocol:h2,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2"
+          ],
+          "job": 8,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:70x1,protocol:h2,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:70x1,protocol:h2,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2"
+          ],
+          "job": 9,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:70x28,protocol:h2,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:70x28,protocol:h2,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2"
+          ],
+          "job": 10,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:1x1,protocol:h3,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:1x1,protocol:h3,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3"
+          ],
+          "job": 11,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:1x28,protocol:h3,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:1x28,protocol:h3,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3"
+          ],
+          "job": 12,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "28",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:28x1,protocol:h3,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:28x1,protocol:h3,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3"
+          ],
+          "job": 13,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:70x1,protocol:h3,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:70x1,protocol:h3,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3"
+          ],
+          "job": 14,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:70x28,protocol:h3,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:70x28,protocol:h3,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3"
+          ],
+          "job": 15,
+          "paths": []
+        }
+      ]
+    },
+    "schedule_messagepack": {
+      "sha256": "206a564d8a5a9ac22313abf7329fdeee1490ac8012d77b45ffe2d4fb1a359f89",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x1,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x1,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 1,
+          "paths": [
+            "benchmark/configs/legacy/da79e1ecc1700638.json",
+            "benchmark/configs/legacy/7a299eece83d1077.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x28,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x28,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 2,
+          "paths": [
+            "benchmark/configs/legacy/42a249ad8ac1cff6.json",
+            "benchmark/configs/legacy/7dbb033cbc9bd28e.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "28",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:28x1,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:28x1,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 3,
+          "paths": [
+            "benchmark/configs/legacy/78964662fb1789c1.json",
+            "benchmark/configs/legacy/8531fef972aa992f.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x1,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x1,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 4,
+          "paths": [
+            "benchmark/configs/legacy/954b44d36f50377d.json",
+            "benchmark/configs/legacy/401bf5d8ddec6526.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x28,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x28,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 5,
+          "paths": [
+            "benchmark/configs/legacy/31c3c8dfa3ab722c.json",
+            "benchmark/configs/legacy/37fb3cb2c7ceada9.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x1,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x1,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2"
+          ],
+          "job": 6,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x28,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x28,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2"
+          ],
+          "job": 7,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "28",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:28x1,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:28x1,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2"
+          ],
+          "job": 8,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x1,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x1,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2"
+          ],
+          "job": 9,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x28,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x28,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2"
+          ],
+          "job": 10,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x1,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x1,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3"
+          ],
+          "job": 11,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x28,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x28,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3"
+          ],
+          "job": 12,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "28",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:28x1,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:28x1,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3"
+          ],
+          "job": 13,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x1,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x1,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3"
+          ],
+          "job": 14,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x28,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x28,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3"
+          ],
+          "job": 15,
+          "paths": []
+        }
+      ]
+    },
+    "schedule_serverstreaming": {
+      "sha256": "2240e34cb252a7c28bcf29de974a32021be6a3f5df9ff802e2a105e0bf9785b1",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "ServerStreaming",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x1,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x1,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario ServerStreaming"
+          ],
+          "job": 1,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "ServerStreaming",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x28,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x28,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario ServerStreaming"
+          ],
+          "job": 2,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "ServerStreaming",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "28",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:28x1,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:28x1,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario ServerStreaming"
+          ],
+          "job": 3,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "ServerStreaming",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x1,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x1,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario ServerStreaming"
+          ],
+          "job": 4,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "ServerStreaming",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x28,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x28,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario ServerStreaming"
+          ],
+          "job": 5,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "ServerStreaming",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x1,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x1,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2",
+            "scenario ServerStreaming"
+          ],
+          "job": 6,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "ServerStreaming",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x28,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x28,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2",
+            "scenario ServerStreaming"
+          ],
+          "job": 7,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "ServerStreaming",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "28",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:28x1,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:28x1,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2",
+            "scenario ServerStreaming"
+          ],
+          "job": 8,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "ServerStreaming",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x1,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x1,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2",
+            "scenario ServerStreaming"
+          ],
+          "job": 9,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "ServerStreaming",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x28,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x28,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2",
+            "scenario ServerStreaming"
+          ],
+          "job": 10,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "ServerStreaming",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x1,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x1,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3",
+            "scenario ServerStreaming"
+          ],
+          "job": 11,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "ServerStreaming",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x28,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x28,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3",
+            "scenario ServerStreaming"
+          ],
+          "job": 12,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "ServerStreaming",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "28",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:28x1,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:28x1,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3",
+            "scenario ServerStreaming"
+          ],
+          "job": 13,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "ServerStreaming",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x1,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x1,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3",
+            "scenario ServerStreaming"
+          ],
+          "job": 14,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "ServerStreaming",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x28,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x28,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3",
+            "scenario ServerStreaming"
+          ],
+          "job": 15,
+          "paths": []
+        }
+      ]
+    },
+    "workflow_dispatch_broadcast": {
+      "sha256": "97aa71f0a335f1c4272ff340bd534d474b6daf2ab700461de39eaa5e8b3554ab",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "Broadcast60Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "1000",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x1000,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x1000,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 20,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario Broadcast60Fps"
+          ],
+          "job": 1,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "Broadcast60Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "3000",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x3000,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x3000,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 20,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario Broadcast60Fps"
+          ],
+          "job": 2,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "Broadcast30Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "3000",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x3000,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x3000,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 20,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario Broadcast30Fps"
+          ],
+          "job": 3,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "Broadcast30Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "5000",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x5000,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x5000,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 20,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario Broadcast30Fps"
+          ],
+          "job": 4,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "Broadcast30Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "8000",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x8000,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x8000,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 20,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario Broadcast30Fps"
+          ],
+          "job": 5,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "Broadcast15Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "3000",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x3000,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x3000,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 20,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario Broadcast15Fps"
+          ],
+          "job": 6,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "Broadcast15Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "5000",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x5000,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x5000,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 20,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario Broadcast15Fps"
+          ],
+          "job": 7,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "Broadcast15Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "8000",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x8000,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x8000,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 20,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario Broadcast15Fps"
+          ],
+          "job": 8,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "Broadcast15Fps",
+            "--rounds": "1",
+            "-d": "180",
+            "--channels": "10000",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x10000,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x10000,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 20,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario Broadcast15Fps"
+          ],
+          "job": 9,
+          "paths": []
+        }
+      ]
+    },
+    "workflow_dispatch_memorypack_h2": {
+      "sha256": "68b518dd7250fbc5209a85b0ecbbbce878b64a8725526fbb0986a043c1a6d4d3",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:1x1,protocol:h2,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:1x1,protocol:h2,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2"
+          ],
+          "job": 1,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:1x28,protocol:h2,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:1x28,protocol:h2,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2"
+          ],
+          "job": 2,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:70x1,protocol:h2,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:70x1,protocol:h2,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2"
+          ],
+          "job": 3,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:70x28,protocol:h2,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2-linux,streams:70x28,protocol:h2,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2"
+          ],
+          "job": 4,
+          "paths": []
+        }
+      ]
+    },
+    "workflow_dispatch_memorypack_h2c": {
+      "sha256": "908cc20b7708fc05cfed0d17aa88f17626000e1d4a0486a5b47e132271d6ec7d",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:1x1,protocol:h2c,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:1x1,protocol:h2c,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 1,
+          "paths": [
+            "benchmark/configs/legacy/d2a79cb809cdb32b.json",
+            "benchmark/configs/legacy/97fd31b9953f16af.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:1x28,protocol:h2c,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:1x28,protocol:h2c,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 2,
+          "paths": [
+            "benchmark/configs/legacy/cdc363689cc396d2.json",
+            "benchmark/configs/legacy/9db11042af96d406.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:70x1,protocol:h2c,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:70x1,protocol:h2c,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 3,
+          "paths": [
+            "benchmark/configs/legacy/4febb5d0cd68f714.json",
+            "benchmark/configs/legacy/c5297725733c4080.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:70x28,protocol:h2c,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h2c-linux,streams:70x28,protocol:h2c,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 4,
+          "paths": [
+            "benchmark/configs/legacy/116f7337f0344f6a.json",
+            "benchmark/configs/legacy/927c53d460b2ecf1.json"
+          ]
+        }
+      ]
+    },
+    "workflow_dispatch_memorypack_h3": {
+      "sha256": "9fc83e60d49c928f15c8a29619e9d8597fd2098165b7dace0f4a42cd5ad1c247",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:1x1,protocol:h3,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:1x1,protocol:h3,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3"
+          ],
+          "job": 1,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:1x28,protocol:h3,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:1x28,protocol:h3,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3"
+          ],
+          "job": 2,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:70x1,protocol:h3,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:70x1,protocol:h3,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3"
+          ],
+          "job": 3,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:70x28,protocol:h3,serialization:memorypack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "memorypack",
+            "--validate": "true",
+            "--tags": "legend:memorypack-h3-linux,streams:70x28,protocol:h3,serialization:memorypack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3"
+          ],
+          "job": 4,
+          "paths": []
+        }
+      ]
+    },
+    "workflow_dispatch_messagepack_h2": {
+      "sha256": "5036491c9d153bc78ee7e5a4e8810ec9247e18e9c5cd7e3affdedd5336daffc2",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x1,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x1,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2"
+          ],
+          "job": 1,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x28,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x28,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2"
+          ],
+          "job": 2,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x1,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x1,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2"
+          ],
+          "job": 3,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x28,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x28,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2"
+          ],
+          "job": 4,
+          "paths": []
+        }
+      ]
+    },
+    "workflow_dispatch_messagepack_h2_nugetclient": {
+      "sha256": "c32b1db08e2f14ae97fd5c3b2d6ecefadd3e5f23e25e37a2d5902f8e2b053595",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x1,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x1,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "--p:UseNuGetClient=6.1.4",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2",
+            "NuGet/custom build"
+          ],
+          "job": 1,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x28,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x28,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "--p:UseNuGetClient=6.1.4",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2",
+            "NuGet/custom build"
+          ],
+          "job": 2,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x1,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x1,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "--p:UseNuGetClient=6.1.4",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2",
+            "NuGet/custom build"
+          ],
+          "job": 3,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x28,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x28,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "--p:UseNuGetClient=6.1.4",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2",
+            "NuGet/custom build"
+          ],
+          "job": 4,
+          "paths": []
+        }
+      ]
+    },
+    "workflow_dispatch_messagepack_h2_nugetserver": {
+      "sha256": "01528b6df0a97f52a77f6b6a7e3ff5a141fab035082ba7b93f6b43d3c1dc84bf",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x1,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x1,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "--p:UseNuGetServer=6.1.4",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2",
+            "NuGet/custom build"
+          ],
+          "job": 1,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x28,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:1x28,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "--p:UseNuGetServer=6.1.4",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2",
+            "NuGet/custom build"
+          ],
+          "job": 2,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x1,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x1,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "--p:UseNuGetServer=6.1.4",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2",
+            "NuGet/custom build"
+          ],
+          "job": 3,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x28,protocol:h2,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2-linux,streams:70x28,protocol:h2,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "--p:UseNuGetServer=6.1.4",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h2",
+            "NuGet/custom build"
+          ],
+          "job": 4,
+          "paths": []
+        }
+      ]
+    },
+    "workflow_dispatch_messagepack_h2c": {
+      "sha256": "15c7a048ca620e7d7c96c92302c931a3a8cae6852376e3a31109da6ff6ce0113",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x1,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x1,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 1,
+          "paths": [
+            "benchmark/configs/legacy/fdeeda5aba208902.json",
+            "benchmark/configs/legacy/abbd3e4712b4c0f5.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x28,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x28,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 2,
+          "paths": [
+            "benchmark/configs/legacy/b54612574e78cc03.json",
+            "benchmark/configs/legacy/a3432326c93f4518.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x1,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x1,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 3,
+          "paths": [
+            "benchmark/configs/legacy/ffe05c4714ce6397.json",
+            "benchmark/configs/legacy/36409abf219dff0d.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x28,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x28,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 4,
+          "paths": [
+            "benchmark/configs/legacy/b60188ce02512434.json",
+            "benchmark/configs/legacy/199a7014a2588d41.json"
+          ]
+        }
+      ]
+    },
+    "workflow_dispatch_messagepack_h2c_eastus": {
+      "sha256": "1cd7232256185a7c6eaa9865e21f74053ea635adfc8466f6df4ea3c9a6403013",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x1,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x1,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 1,
+          "paths": [
+            "benchmark/configs/legacy/da79e1ecc1700638.json",
+            "benchmark/configs/legacy/7a299eece83d1077.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x28,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x28,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 2,
+          "paths": [
+            "benchmark/configs/legacy/42a249ad8ac1cff6.json",
+            "benchmark/configs/legacy/7dbb033cbc9bd28e.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x1,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x1,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 3,
+          "paths": [
+            "benchmark/configs/legacy/954b44d36f50377d.json",
+            "benchmark/configs/legacy/401bf5d8ddec6526.json"
+          ]
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x28,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x28,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "eastus",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [],
+          "job": 4,
+          "paths": [
+            "benchmark/configs/legacy/31c3c8dfa3ab722c.json",
+            "benchmark/configs/legacy/37fb3cb2c7ceada9.json"
+          ]
+        }
+      ]
+    },
+    "workflow_dispatch_messagepack_h2c_nugetclient": {
+      "sha256": "327c95c86c366d68077a61927415bf96ee554908ef9fda6d991772a00e6102b7",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x1,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x1,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "--p:UseNuGetClient=6.1.4",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "NuGet/custom build"
+          ],
+          "job": 1,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x28,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x28,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "--p:UseNuGetClient=6.1.4",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "NuGet/custom build"
+          ],
+          "job": 2,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x1,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x1,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "--p:UseNuGetClient=6.1.4",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "NuGet/custom build"
+          ],
+          "job": 3,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x28,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x28,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "--p:UseNuGetClient=6.1.4",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "NuGet/custom build"
+          ],
+          "job": 4,
+          "paths": []
+        }
+      ]
+    },
+    "workflow_dispatch_messagepack_h2c_nugetserver": {
+      "sha256": "11dd3173bed6c76adef2ebc058c5f3e0fe308113bf7b416578d54c3bbb64a4b4",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x1,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x1,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "--p:UseNuGetServer=6.1.4",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "NuGet/custom build"
+          ],
+          "job": 1,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x28,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x28,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "--p:UseNuGetServer=6.1.4",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "NuGet/custom build"
+          ],
+          "job": 2,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x1,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x1,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "--p:UseNuGetServer=6.1.4",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "NuGet/custom build"
+          ],
+          "job": 3,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x28,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x28,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "--p:UseNuGetServer=6.1.4",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "NuGet/custom build"
+          ],
+          "job": 4,
+          "paths": []
+        }
+      ]
+    },
+    "workflow_dispatch_messagepack_h2c_serverstreaming": {
+      "sha256": "8c44a97ab553abe8a960728a97940d3d4ff3644dee773d24526cb0c7c2eed9c0",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "ServerStreaming",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x1,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x1,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario ServerStreaming"
+          ],
+          "job": 1,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "ServerStreaming",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x28,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:1x28,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario ServerStreaming"
+          ],
+          "job": 2,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "ServerStreaming",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x1,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x1,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario ServerStreaming"
+          ],
+          "job": 3,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h2c",
+            "-s": "ServerStreaming",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x28,protocol:h2c,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h2c",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h2c-linux,streams:70x28,protocol:h2c,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "scenario ServerStreaming"
+          ],
+          "job": 4,
+          "paths": []
+        }
+      ]
+    },
+    "workflow_dispatch_messagepack_h3": {
+      "sha256": "5fbf64cf5abe0bb7ca829a0a1a5025b3a91990328518016866e4572a411df2ba",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x1,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x1,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3"
+          ],
+          "job": 1,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x28,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x28,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3"
+          ],
+          "job": 2,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x1,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x1,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3"
+          ],
+          "job": 3,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x28,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x28,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3"
+          ],
+          "job": 4,
+          "paths": []
+        }
+      ]
+    },
+    "workflow_dispatch_messagepack_h3_nugetclient": {
+      "sha256": "7f63d70619fa72a6d172defc82a9a1f4832551aaa4f19529c5937a980d70070d",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x1,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x1,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "--p:UseNuGetClient=6.1.4",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3",
+            "NuGet/custom build"
+          ],
+          "job": 1,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x28,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x28,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "--p:UseNuGetClient=6.1.4",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3",
+            "NuGet/custom build"
+          ],
+          "job": 2,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x1,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x1,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "--p:UseNuGetClient=6.1.4",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3",
+            "NuGet/custom build"
+          ],
+          "job": 3,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x28,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x28,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "--p:UseNuGetClient=6.1.4",
+          "serverBuild": "",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3",
+            "NuGet/custom build"
+          ],
+          "job": 4,
+          "paths": []
+        }
+      ]
+    },
+    "workflow_dispatch_messagepack_h3_nugetserver": {
+      "sha256": "24c7a1e2e04c89333a055eb57882aa146b13c3d1950db53e07deb9f449d28c36",
+      "rows": [
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x1,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x1,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "--p:UseNuGetServer=6.1.4",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3",
+            "NuGet/custom build"
+          ],
+          "job": 1,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "1",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x28,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:1x28,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "--p:UseNuGetServer=6.1.4",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3",
+            "NuGet/custom build"
+          ],
+          "job": 2,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "1",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x1,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x1,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "--p:UseNuGetServer=6.1.4",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3",
+            "NuGet/custom build"
+          ],
+          "job": 3,
+          "paths": []
+        },
+        {
+          "client": {
+            "-u": "http://${BENCHMARK_SERVER_NAME}:5000",
+            "--protocol": "h3",
+            "-s": "CI",
+            "--rounds": "3",
+            "--channels": "28",
+            "--streams": "70",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x28,protocol:h3,serialization:messagepack"
+          },
+          "server": {
+            "-u": "http://0.0.0.0:5000",
+            "--protocol": "h3",
+            "--serialization": "messagepack",
+            "--validate": "true",
+            "--tags": "legend:messagepack-h3-linux,streams:70x28,protocol:h3,serialization:messagepack"
+          },
+          "clientBuild": "",
+          "serverBuild": "--p:UseNuGetServer=6.1.4",
+          "region": "japaneast",
+          "expiryMinutes": 15,
+          "timeoutMinutes": 10,
+          "reasons": [
+            "protocol h3",
+            "NuGet/custom build"
+          ],
+          "job": 4,
+          "paths": []
+        }
+      ]
+    }
+  },
+  "suites": {
+    "issue": {
+      "paths": [
+        "benchmark/configs/legacy/fdeeda5aba208902.json",
+        "benchmark/configs/legacy/abbd3e4712b4c0f5.json",
+        "benchmark/configs/legacy/b54612574e78cc03.json",
+        "benchmark/configs/legacy/a3432326c93f4518.json",
+        "benchmark/configs/legacy/b60188ce02512434.json",
+        "benchmark/configs/legacy/199a7014a2588d41.json",
+        "benchmark/configs/legacy/ffe05c4714ce6397.json",
+        "benchmark/configs/legacy/36409abf219dff0d.json"
+      ],
+      "blocked": []
+    },
+    "schedule_broadcast_memorypack": {
+      "paths": [],
+      "blocked": [
+        "protocol h2",
+        "protocol h3",
+        "scenario Broadcast15Fps",
+        "scenario Broadcast30Fps",
+        "scenario Broadcast60Fps"
+      ]
+    },
+    "schedule_broadcast_messagepack": {
+      "paths": [],
+      "blocked": [
+        "protocol h2",
+        "protocol h3",
+        "scenario Broadcast15Fps",
+        "scenario Broadcast30Fps",
+        "scenario Broadcast60Fps"
+      ]
+    },
+    "schedule_memorypack": {
+      "paths": [],
+      "blocked": [
+        "protocol h2",
+        "protocol h3"
+      ]
+    },
+    "schedule_messagepack": {
+      "paths": [],
+      "blocked": [
+        "protocol h2",
+        "protocol h3"
+      ]
+    },
+    "schedule_serverstreaming": {
+      "paths": [],
+      "blocked": [
+        "protocol h2",
+        "protocol h3",
+        "scenario ServerStreaming"
+      ]
+    },
+    "workflow_dispatch_broadcast": {
+      "paths": [],
+      "blocked": [
+        "scenario Broadcast15Fps",
+        "scenario Broadcast30Fps",
+        "scenario Broadcast60Fps"
+      ]
+    },
+    "workflow_dispatch_memorypack_h2": {
+      "paths": [],
+      "blocked": [
+        "protocol h2"
+      ]
+    },
+    "workflow_dispatch_memorypack_h2c": {
+      "paths": [
+        "benchmark/configs/legacy/d2a79cb809cdb32b.json",
+        "benchmark/configs/legacy/97fd31b9953f16af.json",
+        "benchmark/configs/legacy/cdc363689cc396d2.json",
+        "benchmark/configs/legacy/9db11042af96d406.json",
+        "benchmark/configs/legacy/4febb5d0cd68f714.json",
+        "benchmark/configs/legacy/c5297725733c4080.json",
+        "benchmark/configs/legacy/116f7337f0344f6a.json",
+        "benchmark/configs/legacy/927c53d460b2ecf1.json"
+      ],
+      "blocked": []
+    },
+    "workflow_dispatch_memorypack_h3": {
+      "paths": [],
+      "blocked": [
+        "protocol h3"
+      ]
+    },
+    "workflow_dispatch_messagepack_h2": {
+      "paths": [],
+      "blocked": [
+        "protocol h2"
+      ]
+    },
+    "workflow_dispatch_messagepack_h2_nugetclient": {
+      "paths": [],
+      "blocked": [
+        "NuGet/custom build",
+        "protocol h2"
+      ]
+    },
+    "workflow_dispatch_messagepack_h2_nugetserver": {
+      "paths": [],
+      "blocked": [
+        "NuGet/custom build",
+        "protocol h2"
+      ]
+    },
+    "workflow_dispatch_messagepack_h2c": {
+      "paths": [
+        "benchmark/configs/legacy/fdeeda5aba208902.json",
+        "benchmark/configs/legacy/abbd3e4712b4c0f5.json",
+        "benchmark/configs/legacy/b54612574e78cc03.json",
+        "benchmark/configs/legacy/a3432326c93f4518.json",
+        "benchmark/configs/legacy/ffe05c4714ce6397.json",
+        "benchmark/configs/legacy/36409abf219dff0d.json",
+        "benchmark/configs/legacy/b60188ce02512434.json",
+        "benchmark/configs/legacy/199a7014a2588d41.json"
+      ],
+      "blocked": []
+    },
+    "workflow_dispatch_messagepack_h2c_eastus": {
+      "paths": [
+        "benchmark/configs/legacy/da79e1ecc1700638.json",
+        "benchmark/configs/legacy/7a299eece83d1077.json",
+        "benchmark/configs/legacy/42a249ad8ac1cff6.json",
+        "benchmark/configs/legacy/7dbb033cbc9bd28e.json",
+        "benchmark/configs/legacy/954b44d36f50377d.json",
+        "benchmark/configs/legacy/401bf5d8ddec6526.json",
+        "benchmark/configs/legacy/31c3c8dfa3ab722c.json",
+        "benchmark/configs/legacy/37fb3cb2c7ceada9.json"
+      ],
+      "blocked": []
+    },
+    "workflow_dispatch_messagepack_h2c_nugetclient": {
+      "paths": [],
+      "blocked": [
+        "NuGet/custom build"
+      ]
+    },
+    "workflow_dispatch_messagepack_h2c_nugetserver": {
+      "paths": [],
+      "blocked": [
+        "NuGet/custom build"
+      ]
+    },
+    "workflow_dispatch_messagepack_h2c_serverstreaming": {
+      "paths": [],
+      "blocked": [
+        "scenario ServerStreaming"
+      ]
+    },
+    "workflow_dispatch_messagepack_h3": {
+      "paths": [],
+      "blocked": [
+        "protocol h3"
+      ]
+    },
+    "workflow_dispatch_messagepack_h3_nugetclient": {
+      "paths": [],
+      "blocked": [
+        "NuGet/custom build",
+        "protocol h3"
+      ]
+    },
+    "workflow_dispatch_messagepack_h3_nugetserver": {
+      "paths": [],
+      "blocked": [
+        "NuGet/custom build",
+        "protocol h3"
+      ]
+    },
+    "schedule": {
+      "paths": [],
+      "blocked": [
+        "multi-branch loader requires exact target SHAs and all child conditions; no partial execution"
+      ]
+    }
+  }
+}

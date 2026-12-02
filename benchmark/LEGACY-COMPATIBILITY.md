@@ -1,0 +1,75 @@
+# Legacy benchmark compatibility (v2 trial)
+
+Source: MagicOnion `219e76a812c2842e23ba789672d030c4f5ae83dd`. Inventory: 22 YAML files, 126 execution matrix rows, one loader with six branches.
+
+This is an opt-in trial with a new baseline, not a drop-in replacement for ADE. Existing MagicOnion triggers and ADE workflows remain unchanged. No workflow has been dispatched by this change.
+
+## Measurement mapping
+
+| Legacy field | v2 mapping / difference |
+| --- | --- |
+| CI | Unary and StreamingHub become separate requests; no shared server process or ordering guarantee. |
+| streams / channels / serialization / region | Preserved in generated configurations. |
+| omitted warmup / duration | Explicitly 10 s / 10 s, from the existing client defaults. The original v2 sample uses 30 s / 60 s. |
+| rounds | Three iterations for the supported CI suites. |
+| timeout 10 min | maxRunMinutes 10 (service execution limit); workflow wait timeout remains separate. |
+| expire-min, reuse, reuse_runid, benchmarkName suffix | Not converted into RG names. Allocation/reuse/idle/delete deadlines belong to the service. |
+| dotnet-version 10.0 | Pinned .NET 10.0.15; new VM/image/runtime baseline. |
+| validate true | Not yet passed by the guest protocol. Explicit baseline acknowledgement required. |
+| tags / Datadog / server metrics | Captured in inventory; not emitted by v2. |
+| h2 / h3 | Blocked before publication. TLS/QUIC guest support remains work. |
+| ServerStreaming / Broadcast | Blocked; no substitution with StreamingHub. |
+| UseNuGetClient / UseNuGetServer | Blocked; version 6.1.4 is not replaced by repository build. |
+| custom scripts / packages / options | Not executed or silently ignored. |
+
+## Complete suite inventory
+
+A suite with any unsupported row is rejected as a whole. No partial schedule. Supported suites expand to 8 paths each, deduplicated into 24 configuration files. Individual row options and build arguments are in `legacy-inventory.json`.
+
+| Source YAML | Matrix rows | Trial paths | Status |
+| --- | ---: | ---: | --- |
+| issue | 4 | 8 | Trial only; acknowledge baseline differences |
+| schedule | 6 branches | 0 | multi-branch loader requires exact target SHAs and all child conditions; no partial execution |
+| schedule_broadcast_memorypack | 6 | 0 | protocol h2, protocol h3, scenario Broadcast15Fps, scenario Broadcast30Fps, scenario Broadcast60Fps |
+| schedule_broadcast_messagepack | 6 | 0 | protocol h2, protocol h3, scenario Broadcast15Fps, scenario Broadcast30Fps, scenario Broadcast60Fps |
+| schedule_memorypack | 15 | 0 | protocol h2, protocol h3 |
+| schedule_messagepack | 15 | 0 | protocol h2, protocol h3 |
+| schedule_serverstreaming | 15 | 0 | protocol h2, protocol h3, scenario ServerStreaming |
+| workflow_dispatch_broadcast | 9 | 0 | scenario Broadcast15Fps, scenario Broadcast30Fps, scenario Broadcast60Fps |
+| workflow_dispatch_memorypack_h2 | 4 | 0 | protocol h2 |
+| workflow_dispatch_memorypack_h2c | 4 | 8 | Trial only; acknowledge baseline differences |
+| workflow_dispatch_memorypack_h3 | 4 | 0 | protocol h3 |
+| workflow_dispatch_messagepack_h2 | 4 | 0 | protocol h2 |
+| workflow_dispatch_messagepack_h2_nugetclient | 4 | 0 | NuGet/custom build, protocol h2 |
+| workflow_dispatch_messagepack_h2_nugetserver | 4 | 0 | NuGet/custom build, protocol h2 |
+| workflow_dispatch_messagepack_h2c | 4 | 8 | Trial only; acknowledge baseline differences |
+| workflow_dispatch_messagepack_h2c_eastus | 4 | 8 | Trial only; acknowledge baseline differences |
+| workflow_dispatch_messagepack_h2c_nugetclient | 4 | 0 | NuGet/custom build |
+| workflow_dispatch_messagepack_h2c_nugetserver | 4 | 0 | NuGet/custom build |
+| workflow_dispatch_messagepack_h2c_serverstreaming | 4 | 0 | scenario ServerStreaming |
+| workflow_dispatch_messagepack_h3 | 4 | 0 | protocol h3 |
+| workflow_dispatch_messagepack_h3_nugetclient | 4 | 0 | NuGet/custom build, protocol h3 |
+| workflow_dispatch_messagepack_h3_nugetserver | 4 | 0 | NuGet/custom build, protocol h3 |
+
+## Actions connection
+
+Use `benchmark-manual-v2.yaml` on Actions main with the existing `BENCHMARK_V2_ENABLED` gate. Set exact target/configuration commits and `legacy-suite` to one of the four supported names. Set `accept-baseline-change=true` only after reviewing the differences above. An empty suite retains the explicit configuration-paths mode. Selecting a suite replaces configuration-paths. Generated configurations must be committed in the chosen public configuration revision; local edits are not available to GitHub.
+
+The plan job has contents:read only. Trusted, SHA-pinned control code checks both github.actor and github.triggering_actor through the existing benchmark-runnable action before build/publish/execute. The configured publisher/execution environments and OIDC gates remain in place. Dynamic branch/PR heads are not resolved here. The schedule loader is recorded but blocked until all child conditions and exact target SHAs are supported.
+
+Plan summary lists public paths; final summary lists plan/publication/execution outcomes. The CLI already logs phase changes on stderr and publishes only sanitized result JSON. No PR/issue comments or reactions are sent by this trial workflow. The old progress-comment action and old workflows are unchanged.
+
+## Local verification
+
+Python 3.11+ and PyYAML (tested with 6.0) are needed for inventory/tests only. Runtime suite planning uses the standard library. Build the trusted existing CysharpActions CLI, then:
+
+```powershell
+python benchmark/tools/legacy_inventory.py --source C:/github/cysharp/MagicOnion
+python benchmark/tools/verify_legacy_matrix.py --source C:/github/cysharp/MagicOnion --cli src/CysharpActions/bin/Release/net9.0/CysharpActions.dll
+python -m unittest discover -s benchmark/tools -p test_compatibility.py
+seiton .github/workflows/benchmark-manual-v2.yaml
+```
+
+`legacy_inventory.py --write` refreshes reviewed snapshots/configs locally. Without --write, drift fails. The CLI parity check invokes the old parser and compares all 126 expanded rows and all six loader entries; it does not run legacy scripts. Review generated changes before selecting them in v2.
+
+Azure/OIDC/real job transfer and actual VM performance equivalence are not established by local simulation. Production catalog approval is still required for every environment selection.
