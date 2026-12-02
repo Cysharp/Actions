@@ -58,9 +58,16 @@ def convert(config, job, base):
     if any(client.get(key) != server.get(key) for key in ('--protocol', '--serialization', '--validate', '--tags')):
         reasons.append('client/server mismatch')
     if client.get('--protocol') not in ('h2c', 'h2', 'h3'): reasons.append('protocol ' + client.get('--protocol', '?'))
-    if client_build or server_build: reasons.append('NuGet/custom build')
+    build = {'client': {'source': 'repository'}, 'server': {'source': 'repository'}}
+    for role, value in (('client', client_build), ('server', server_build)):
+        if value == f'--p:UseNuGet{role.capitalize()}=6.1.4':
+            build[role] = {'source': 'nuget', 'version': '6.1.4'}
+        elif value:
+            reasons.append('unsupported build arguments')
+    if all(role['source'] == 'nuget' for role in build.values()):
+        reasons.append('both roles use NuGet')
     scenario = client.get('-s')
-    if scenario not in ('CI', 'Unary', 'StreamingHub'): reasons.append('scenario ' + str(scenario))
+    if scenario not in ('CI', 'Unary', 'StreamingHub', 'ServerStreaming', 'Broadcast15Fps', 'Broadcast30Fps', 'Broadcast60Fps'): reasons.append('scenario ' + str(scenario))
     if str(config['dotnet-version']) != '10.0': reasons.append('runtime major')
     if config['benchmark-location'] not in ('japaneast', 'eastus'): reasons.append('region')
     if client.get('--validate') != 'true': reasons.append('validation option')
@@ -71,6 +78,7 @@ def convert(config, job, base):
         for name in (('unary', 'streaminghub') if scenario == 'CI' else (scenario.lower(),)):
             value = json.loads(json.dumps(base))
             value['environment']['region'] = config['benchmark-location']
+            value['build'] = {role: build[role] for role in ('server', 'client')}
             value['benchmark'] = dict(scenario=name, serialization=client['--serialization'], protocol=client['--protocol'],
                                      streams=int(client['--streams']), channels=int(client['--channels']),
                                      warmupSeconds=int(client.get('-w', 10)), measurementSeconds=int(client.get('-d', 10)),

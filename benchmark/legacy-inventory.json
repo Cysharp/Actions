@@ -205,11 +205,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast30Fps"
-          ],
+          "reasons": [],
           "job": 1,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/6c5c40eb00eac847.json"
+          ]
         },
         {
           "client": {
@@ -236,11 +236,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast15Fps"
-          ],
+          "reasons": [],
           "job": 2,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/7911c75fbb6223f8.json"
+          ]
         },
         {
           "client": {
@@ -267,11 +267,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast60Fps"
-          ],
+          "reasons": [],
           "job": 3,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/a9c18a8a48cce456.json"
+          ]
         },
         {
           "client": {
@@ -298,11 +298,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast15Fps"
-          ],
+          "reasons": [],
           "job": 4,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/fb800eb6873bc543.json"
+          ]
         },
         {
           "client": {
@@ -329,11 +329,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast60Fps"
-          ],
+          "reasons": [],
           "job": 5,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/d0064d5b5d7fd353.json"
+          ]
         },
         {
           "client": {
@@ -360,11 +360,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast15Fps"
-          ],
+          "reasons": [],
           "job": 6,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/4bbbbd79c47db9b7.json"
+          ]
         }
       ]
     },
@@ -396,11 +396,11 @@
           "region": "eastus",
           "expiryMinutes": 20,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast30Fps"
-          ],
+          "reasons": [],
           "job": 1,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/722b7792f3989d08.json"
+          ]
         },
         {
           "client": {
@@ -427,11 +427,11 @@
           "region": "eastus",
           "expiryMinutes": 20,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast15Fps"
-          ],
+          "reasons": [],
           "job": 2,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/7772878ab7d5bc4b.json"
+          ]
         },
         {
           "client": {
@@ -458,11 +458,11 @@
           "region": "eastus",
           "expiryMinutes": 20,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast60Fps"
-          ],
+          "reasons": [],
           "job": 3,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/8a56db003f675fc2.json"
+          ]
         },
         {
           "client": {
@@ -489,11 +489,11 @@
           "region": "eastus",
           "expiryMinutes": 20,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast15Fps"
-          ],
+          "reasons": [],
           "job": 4,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/92dbd8dcbecf52f8.json"
+          ]
         },
         {
           "client": {
@@ -520,11 +520,11 @@
           "region": "eastus",
           "expiryMinutes": 20,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast60Fps"
-          ],
+          "reasons": [],
           "job": 5,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/e7899bace283797f.json"
+          ]
         },
         {
           "client": {
@@ -551,11 +551,11 @@
           "region": "eastus",
           "expiryMinutes": 20,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast15Fps"
-          ],
+          "reasons": [],
           "job": 6,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/f94f4a91b3b28fa3.json"
+          ]
         }
       ]
     },
@@ -1526,11 +1526,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario ServerStreaming"
-          ],
+          "reasons": [],
           "job": 1,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/2a7bca47808ad68f.json"
+          ]
         },
         {
           "client": {
@@ -1556,11 +1556,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario ServerStreaming"
-          ],
+          "reasons": [],
           "job": 2,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/cb9c2536477ce9bf.json"
+          ]
         },
         {
           "client": {
@@ -1586,11 +1586,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario ServerStreaming"
-          ],
+          "reasons": [],
           "job": 3,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/1d977c054e870b87.json"
+          ]
         },
         {
           "client": {
@@ -1616,11 +1616,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario ServerStreaming"
-          ],
+          "reasons": [],
           "job": 4,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/43444a4b9854301b.json"
+          ]
         },
         {
           "client": {
@@ -1646,11 +1646,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario ServerStreaming"
-          ],
+          "reasons": [],
           "job": 5,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/4ff0f4a103c13861.json"
+          ]
         },
         {
           "client": {
@@ -1676,11 +1676,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario ServerStreaming"
-          ],
+          "reasons": [],
           "job": 6,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/4b5beabb5dfb6e19.json"
+          ]
         },
         {
           "client": {
@@ -1706,11 +1706,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario ServerStreaming"
-          ],
+          "reasons": [],
           "job": 7,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/e5a741ee7f638477.json"
+          ]
         },
         {
           "client": {
@@ -1736,11 +1736,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario ServerStreaming"
-          ],
+          "reasons": [],
           "job": 8,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/89e496475de1b926.json"
+          ]
         },
         {
           "client": {
@@ -1766,11 +1766,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario ServerStreaming"
-          ],
+          "reasons": [],
           "job": 9,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/ac7f468e2bea7c76.json"
+          ]
         },
         {
           "client": {
@@ -1796,11 +1796,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario ServerStreaming"
-          ],
+          "reasons": [],
           "job": 10,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/185e4489908edee7.json"
+          ]
         },
         {
           "client": {
@@ -1826,11 +1826,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario ServerStreaming"
-          ],
+          "reasons": [],
           "job": 11,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/6ff14898bcd52202.json"
+          ]
         },
         {
           "client": {
@@ -1856,11 +1856,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario ServerStreaming"
-          ],
+          "reasons": [],
           "job": 12,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/db633e85b34878e1.json"
+          ]
         },
         {
           "client": {
@@ -1886,11 +1886,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario ServerStreaming"
-          ],
+          "reasons": [],
           "job": 13,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/a205720a030b3996.json"
+          ]
         },
         {
           "client": {
@@ -1916,11 +1916,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario ServerStreaming"
-          ],
+          "reasons": [],
           "job": 14,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/f42e6dbb5ed29c91.json"
+          ]
         },
         {
           "client": {
@@ -1946,11 +1946,11 @@
           "region": "eastus",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario ServerStreaming"
-          ],
+          "reasons": [],
           "job": 15,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/6e8c528f3700ff91.json"
+          ]
         }
       ]
     },
@@ -1982,11 +1982,11 @@
           "region": "japaneast",
           "expiryMinutes": 20,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast60Fps"
-          ],
+          "reasons": [],
           "job": 1,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/34a8c82b1d5f8fd9.json"
+          ]
         },
         {
           "client": {
@@ -2013,11 +2013,11 @@
           "region": "japaneast",
           "expiryMinutes": 20,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast60Fps"
-          ],
+          "reasons": [],
           "job": 2,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/3f61826f028ca86c.json"
+          ]
         },
         {
           "client": {
@@ -2044,11 +2044,11 @@
           "region": "japaneast",
           "expiryMinutes": 20,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast30Fps"
-          ],
+          "reasons": [],
           "job": 3,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/a11c93a97adbd25a.json"
+          ]
         },
         {
           "client": {
@@ -2075,11 +2075,11 @@
           "region": "japaneast",
           "expiryMinutes": 20,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast30Fps"
-          ],
+          "reasons": [],
           "job": 4,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/97b8b1e42050a7c8.json"
+          ]
         },
         {
           "client": {
@@ -2106,11 +2106,11 @@
           "region": "japaneast",
           "expiryMinutes": 20,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast30Fps"
-          ],
+          "reasons": [],
           "job": 5,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/cd1515684aa8eb83.json"
+          ]
         },
         {
           "client": {
@@ -2137,11 +2137,11 @@
           "region": "japaneast",
           "expiryMinutes": 20,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast15Fps"
-          ],
+          "reasons": [],
           "job": 6,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/04f3395a52ab0db2.json"
+          ]
         },
         {
           "client": {
@@ -2168,11 +2168,11 @@
           "region": "japaneast",
           "expiryMinutes": 20,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast15Fps"
-          ],
+          "reasons": [],
           "job": 7,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/408620026e677d5f.json"
+          ]
         },
         {
           "client": {
@@ -2199,11 +2199,11 @@
           "region": "japaneast",
           "expiryMinutes": 20,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast15Fps"
-          ],
+          "reasons": [],
           "job": 8,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/280f12e4477adbfb.json"
+          ]
         },
         {
           "client": {
@@ -2230,11 +2230,11 @@
           "region": "japaneast",
           "expiryMinutes": 20,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario Broadcast15Fps"
-          ],
+          "reasons": [],
           "job": 9,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/2883635e59d6ac70.json"
+          ]
         }
       ]
     },
@@ -2781,11 +2781,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 1,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/37d96eeb8e121cdc.json",
+            "benchmark/configs/legacy/dddef0ebd0149c0f.json"
+          ]
         },
         {
           "client": {
@@ -2811,11 +2812,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 2,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/8b090b14b779f932.json",
+            "benchmark/configs/legacy/b9b61648e8a86692.json"
+          ]
         },
         {
           "client": {
@@ -2841,11 +2843,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 3,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/26730b40eea4a9d7.json",
+            "benchmark/configs/legacy/c22706bd2162e969.json"
+          ]
         },
         {
           "client": {
@@ -2871,11 +2874,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 4,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/dbf4d0a8496fc6cf.json",
+            "benchmark/configs/legacy/2f2fed9393f2e0e4.json"
+          ]
         }
       ]
     },
@@ -2906,11 +2910,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 1,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/f100a1b236f2f28b.json",
+            "benchmark/configs/legacy/702f7c253381e8b2.json"
+          ]
         },
         {
           "client": {
@@ -2936,11 +2941,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 2,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/4c26f12645b27dcb.json",
+            "benchmark/configs/legacy/1a5e246d1003c781.json"
+          ]
         },
         {
           "client": {
@@ -2966,11 +2972,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 3,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/0255b07c94994591.json",
+            "benchmark/configs/legacy/5eaba45ee415f5b2.json"
+          ]
         },
         {
           "client": {
@@ -2996,11 +3003,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 4,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/e9deca47d7a6526b.json",
+            "benchmark/configs/legacy/187ddeb3e1c5f457.json"
+          ]
         }
       ]
     },
@@ -3289,11 +3297,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 1,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/37897606e452aa13.json",
+            "benchmark/configs/legacy/85a72fa5e4866c4f.json"
+          ]
         },
         {
           "client": {
@@ -3319,11 +3328,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 2,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/b4d9bbd7394d1ae6.json",
+            "benchmark/configs/legacy/08193d9533c2354a.json"
+          ]
         },
         {
           "client": {
@@ -3349,11 +3359,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 3,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/8b45d1de240b47d8.json",
+            "benchmark/configs/legacy/a61549828f668a66.json"
+          ]
         },
         {
           "client": {
@@ -3379,11 +3390,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 4,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/dec9a08191de2213.json",
+            "benchmark/configs/legacy/86a371dee784de4b.json"
+          ]
         }
       ]
     },
@@ -3414,11 +3426,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 1,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/0366ec4661e4ea1d.json",
+            "benchmark/configs/legacy/5dff8329a2590d75.json"
+          ]
         },
         {
           "client": {
@@ -3444,11 +3457,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 2,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/d680961392ba5e2e.json",
+            "benchmark/configs/legacy/a42f4cdb82aa4a8b.json"
+          ]
         },
         {
           "client": {
@@ -3474,11 +3488,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 3,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/2608a122a08b4afc.json",
+            "benchmark/configs/legacy/366b56aa68d09698.json"
+          ]
         },
         {
           "client": {
@@ -3504,11 +3519,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 4,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/13fbdf608674ba53.json",
+            "benchmark/configs/legacy/c7ad80fcf5eaea1b.json"
+          ]
         }
       ]
     },
@@ -3539,11 +3555,11 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario ServerStreaming"
-          ],
+          "reasons": [],
           "job": 1,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/a2f6a5c8145e49dc.json"
+          ]
         },
         {
           "client": {
@@ -3569,11 +3585,11 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario ServerStreaming"
-          ],
+          "reasons": [],
           "job": 2,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/f92fba0ea1d34387.json"
+          ]
         },
         {
           "client": {
@@ -3599,11 +3615,11 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario ServerStreaming"
-          ],
+          "reasons": [],
           "job": 3,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/44016aa51db4c26e.json"
+          ]
         },
         {
           "client": {
@@ -3629,11 +3645,11 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "scenario ServerStreaming"
-          ],
+          "reasons": [],
           "job": 4,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/7b1ccca95e6a368c.json"
+          ]
         }
       ]
     },
@@ -3793,11 +3809,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 1,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/837157c626db0175.json",
+            "benchmark/configs/legacy/7a04c66ce8f5f2af.json"
+          ]
         },
         {
           "client": {
@@ -3823,11 +3840,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 2,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/41fb7fb230a890f2.json",
+            "benchmark/configs/legacy/d0b0518870219d75.json"
+          ]
         },
         {
           "client": {
@@ -3853,11 +3871,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 3,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/820b13ea651d5c56.json",
+            "benchmark/configs/legacy/5f385773b29a8eb2.json"
+          ]
         },
         {
           "client": {
@@ -3883,11 +3902,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 4,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/3ef29d1ffc7afa17.json",
+            "benchmark/configs/legacy/929ef347ba04f40e.json"
+          ]
         }
       ]
     },
@@ -3918,11 +3938,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 1,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/3c14ddda9c58ada2.json",
+            "benchmark/configs/legacy/d9750b058d90aa2d.json"
+          ]
         },
         {
           "client": {
@@ -3948,11 +3969,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 2,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/c196b1104b2776f5.json",
+            "benchmark/configs/legacy/602b7cc1ecc82b98.json"
+          ]
         },
         {
           "client": {
@@ -3978,11 +4000,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 3,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/7324eaff978a8a2e.json",
+            "benchmark/configs/legacy/ddc00769a27946a9.json"
+          ]
         },
         {
           "client": {
@@ -4008,11 +4031,12 @@
           "region": "japaneast",
           "expiryMinutes": 15,
           "timeoutMinutes": 10,
-          "reasons": [
-            "NuGet/custom build"
-          ],
+          "reasons": [],
           "job": 4,
-          "paths": []
+          "paths": [
+            "benchmark/configs/legacy/fdbc97d64778f872.json",
+            "benchmark/configs/legacy/5958cf1076868c7b.json"
+          ]
         }
       ]
     }
@@ -4032,20 +4056,26 @@
       "blocked": []
     },
     "schedule_broadcast_memorypack": {
-      "paths": [],
-      "blocked": [
-        "scenario Broadcast15Fps",
-        "scenario Broadcast30Fps",
-        "scenario Broadcast60Fps"
-      ]
+      "paths": [
+        "benchmark/configs/legacy/6c5c40eb00eac847.json",
+        "benchmark/configs/legacy/7911c75fbb6223f8.json",
+        "benchmark/configs/legacy/a9c18a8a48cce456.json",
+        "benchmark/configs/legacy/fb800eb6873bc543.json",
+        "benchmark/configs/legacy/d0064d5b5d7fd353.json",
+        "benchmark/configs/legacy/4bbbbd79c47db9b7.json"
+      ],
+      "blocked": []
     },
     "schedule_broadcast_messagepack": {
-      "paths": [],
-      "blocked": [
-        "scenario Broadcast15Fps",
-        "scenario Broadcast30Fps",
-        "scenario Broadcast60Fps"
-      ]
+      "paths": [
+        "benchmark/configs/legacy/722b7792f3989d08.json",
+        "benchmark/configs/legacy/7772878ab7d5bc4b.json",
+        "benchmark/configs/legacy/8a56db003f675fc2.json",
+        "benchmark/configs/legacy/92dbd8dcbecf52f8.json",
+        "benchmark/configs/legacy/e7899bace283797f.json",
+        "benchmark/configs/legacy/f94f4a91b3b28fa3.json"
+      ],
+      "blocked": []
     },
     "schedule_memorypack": {
       "paths": [],
@@ -4060,18 +4090,38 @@
       ]
     },
     "schedule_serverstreaming": {
-      "paths": [],
-      "blocked": [
-        "scenario ServerStreaming"
-      ]
+      "paths": [
+        "benchmark/configs/legacy/2a7bca47808ad68f.json",
+        "benchmark/configs/legacy/cb9c2536477ce9bf.json",
+        "benchmark/configs/legacy/1d977c054e870b87.json",
+        "benchmark/configs/legacy/43444a4b9854301b.json",
+        "benchmark/configs/legacy/4ff0f4a103c13861.json",
+        "benchmark/configs/legacy/4b5beabb5dfb6e19.json",
+        "benchmark/configs/legacy/e5a741ee7f638477.json",
+        "benchmark/configs/legacy/89e496475de1b926.json",
+        "benchmark/configs/legacy/ac7f468e2bea7c76.json",
+        "benchmark/configs/legacy/185e4489908edee7.json",
+        "benchmark/configs/legacy/6ff14898bcd52202.json",
+        "benchmark/configs/legacy/db633e85b34878e1.json",
+        "benchmark/configs/legacy/a205720a030b3996.json",
+        "benchmark/configs/legacy/f42e6dbb5ed29c91.json",
+        "benchmark/configs/legacy/6e8c528f3700ff91.json"
+      ],
+      "blocked": []
     },
     "workflow_dispatch_broadcast": {
-      "paths": [],
-      "blocked": [
-        "scenario Broadcast15Fps",
-        "scenario Broadcast30Fps",
-        "scenario Broadcast60Fps"
-      ]
+      "paths": [
+        "benchmark/configs/legacy/34a8c82b1d5f8fd9.json",
+        "benchmark/configs/legacy/3f61826f028ca86c.json",
+        "benchmark/configs/legacy/a11c93a97adbd25a.json",
+        "benchmark/configs/legacy/97b8b1e42050a7c8.json",
+        "benchmark/configs/legacy/cd1515684aa8eb83.json",
+        "benchmark/configs/legacy/04f3395a52ab0db2.json",
+        "benchmark/configs/legacy/408620026e677d5f.json",
+        "benchmark/configs/legacy/280f12e4477adbfb.json",
+        "benchmark/configs/legacy/2883635e59d6ac70.json"
+      ],
+      "blocked": []
     },
     "workflow_dispatch_memorypack_h2": {
       "paths": [
@@ -4126,16 +4176,30 @@
       "blocked": []
     },
     "workflow_dispatch_messagepack_h2_nugetclient": {
-      "paths": [],
-      "blocked": [
-        "NuGet/custom build"
-      ]
+      "paths": [
+        "benchmark/configs/legacy/37d96eeb8e121cdc.json",
+        "benchmark/configs/legacy/dddef0ebd0149c0f.json",
+        "benchmark/configs/legacy/8b090b14b779f932.json",
+        "benchmark/configs/legacy/b9b61648e8a86692.json",
+        "benchmark/configs/legacy/26730b40eea4a9d7.json",
+        "benchmark/configs/legacy/c22706bd2162e969.json",
+        "benchmark/configs/legacy/dbf4d0a8496fc6cf.json",
+        "benchmark/configs/legacy/2f2fed9393f2e0e4.json"
+      ],
+      "blocked": []
     },
     "workflow_dispatch_messagepack_h2_nugetserver": {
-      "paths": [],
-      "blocked": [
-        "NuGet/custom build"
-      ]
+      "paths": [
+        "benchmark/configs/legacy/f100a1b236f2f28b.json",
+        "benchmark/configs/legacy/702f7c253381e8b2.json",
+        "benchmark/configs/legacy/4c26f12645b27dcb.json",
+        "benchmark/configs/legacy/1a5e246d1003c781.json",
+        "benchmark/configs/legacy/0255b07c94994591.json",
+        "benchmark/configs/legacy/5eaba45ee415f5b2.json",
+        "benchmark/configs/legacy/e9deca47d7a6526b.json",
+        "benchmark/configs/legacy/187ddeb3e1c5f457.json"
+      ],
+      "blocked": []
     },
     "workflow_dispatch_messagepack_h2c": {
       "paths": [
@@ -4164,22 +4228,39 @@
       "blocked": []
     },
     "workflow_dispatch_messagepack_h2c_nugetclient": {
-      "paths": [],
-      "blocked": [
-        "NuGet/custom build"
-      ]
+      "paths": [
+        "benchmark/configs/legacy/37897606e452aa13.json",
+        "benchmark/configs/legacy/85a72fa5e4866c4f.json",
+        "benchmark/configs/legacy/b4d9bbd7394d1ae6.json",
+        "benchmark/configs/legacy/08193d9533c2354a.json",
+        "benchmark/configs/legacy/8b45d1de240b47d8.json",
+        "benchmark/configs/legacy/a61549828f668a66.json",
+        "benchmark/configs/legacy/dec9a08191de2213.json",
+        "benchmark/configs/legacy/86a371dee784de4b.json"
+      ],
+      "blocked": []
     },
     "workflow_dispatch_messagepack_h2c_nugetserver": {
-      "paths": [],
-      "blocked": [
-        "NuGet/custom build"
-      ]
+      "paths": [
+        "benchmark/configs/legacy/0366ec4661e4ea1d.json",
+        "benchmark/configs/legacy/5dff8329a2590d75.json",
+        "benchmark/configs/legacy/d680961392ba5e2e.json",
+        "benchmark/configs/legacy/a42f4cdb82aa4a8b.json",
+        "benchmark/configs/legacy/2608a122a08b4afc.json",
+        "benchmark/configs/legacy/366b56aa68d09698.json",
+        "benchmark/configs/legacy/13fbdf608674ba53.json",
+        "benchmark/configs/legacy/c7ad80fcf5eaea1b.json"
+      ],
+      "blocked": []
     },
     "workflow_dispatch_messagepack_h2c_serverstreaming": {
-      "paths": [],
-      "blocked": [
-        "scenario ServerStreaming"
-      ]
+      "paths": [
+        "benchmark/configs/legacy/a2f6a5c8145e49dc.json",
+        "benchmark/configs/legacy/f92fba0ea1d34387.json",
+        "benchmark/configs/legacy/44016aa51db4c26e.json",
+        "benchmark/configs/legacy/7b1ccca95e6a368c.json"
+      ],
+      "blocked": []
     },
     "workflow_dispatch_messagepack_h3": {
       "paths": [
@@ -4195,16 +4276,30 @@
       "blocked": []
     },
     "workflow_dispatch_messagepack_h3_nugetclient": {
-      "paths": [],
-      "blocked": [
-        "NuGet/custom build"
-      ]
+      "paths": [
+        "benchmark/configs/legacy/837157c626db0175.json",
+        "benchmark/configs/legacy/7a04c66ce8f5f2af.json",
+        "benchmark/configs/legacy/41fb7fb230a890f2.json",
+        "benchmark/configs/legacy/d0b0518870219d75.json",
+        "benchmark/configs/legacy/820b13ea651d5c56.json",
+        "benchmark/configs/legacy/5f385773b29a8eb2.json",
+        "benchmark/configs/legacy/3ef29d1ffc7afa17.json",
+        "benchmark/configs/legacy/929ef347ba04f40e.json"
+      ],
+      "blocked": []
     },
     "workflow_dispatch_messagepack_h3_nugetserver": {
-      "paths": [],
-      "blocked": [
-        "NuGet/custom build"
-      ]
+      "paths": [
+        "benchmark/configs/legacy/3c14ddda9c58ada2.json",
+        "benchmark/configs/legacy/d9750b058d90aa2d.json",
+        "benchmark/configs/legacy/c196b1104b2776f5.json",
+        "benchmark/configs/legacy/602b7cc1ecc82b98.json",
+        "benchmark/configs/legacy/7324eaff978a8a2e.json",
+        "benchmark/configs/legacy/ddc00769a27946a9.json",
+        "benchmark/configs/legacy/fdbc97d64778f872.json",
+        "benchmark/configs/legacy/5958cf1076868c7b.json"
+      ],
+      "blocked": []
     },
     "schedule": {
       "paths": [],

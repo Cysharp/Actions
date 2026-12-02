@@ -48,19 +48,24 @@ def send(base, token, route, body, binary=False, local=False):
             if stream: stream.close()
         time.sleep(attempt + 1)
 
-def publish(work, expected_commit, runtime_id, base, token, runtime, allow_local=False):
+def publish(work, expected_commit, runtime_id, base, token, runtime, allow_local=False, expected_variant="repository"):
     base = endpoint(base, allow_local)
     if not token or any(ord(c) < 33 or ord(c) > 126 for c in token): raise ValueError('missing or invalid publisher token')
     manifest = load(work, runtime)
     if manifest['targetCommit'] != expected_commit: raise ValueError('source commit mismatch')
     metadata = work / 'build-metadata.json'
     build_date = None
+    variant = "repository"
     if metadata.exists():
         if metadata.is_symlink() or metadata.is_junction() or metadata.stat().st_size > 256:
             raise ValueError('invalid build metadata')
-        build_date = json.loads(metadata.read_text(encoding='utf-8'))['buildDate']
+        values = json.loads(metadata.read_text(encoding='utf-8'))
+        build_date = values['buildDate']
+        variant = values.get('buildVariant', 'repository')
         if not isinstance(build_date, str) or len(build_date) != 10 or date.fromisoformat(build_date).isoformat() != build_date:
             raise ValueError('invalid build date')
+    if variant not in ('repository', 'nuget-client-6-1-4', 'nuget-server-6-1-4') or variant != expected_variant:
+        raise ValueError('build variant mismatch')
     for role in ('server', 'client'):
         digest = manifest[role]['sha256']
         archive = work / 'cache' / (digest + '.tar.gz')
@@ -69,6 +74,7 @@ def publish(work, expected_commit, runtime_id, base, token, runtime, allow_local
     body = dict(repository='Cysharp/MagicOnion', commit=expected_commit, runtime=runtime_id, runtimeArchive=runtime,
                 serverSha256=manifest['server']['sha256'], clientSha256=manifest['client']['sha256'])
     if build_date is not None: body['buildDate'] = build_date
+    if variant != 'repository': body['buildVariant'] = variant
     return send(base, token, 'publications', json.dumps(body, separators=(',', ':')).encode(), local=allow_local)
 
 if __name__ == '__main__':
@@ -78,10 +84,11 @@ if __name__ == '__main__':
     parser.add_argument('--runtime-id', required=True)
     parser.add_argument('--endpoint', required=True)
     parser.add_argument('--allow-local', action='store_true')
+    parser.add_argument('--build-variant', default='repository')
     args = parser.parse_args()
     try:
         result = publish(args.work, args.expected_commit, args.runtime_id, args.endpoint, os.environ.get('BENCHMARK_PUBLISH_TOKEN', ''),
-                         json.loads(Path(__file__).with_name('runtime.json').read_text()), args.allow_local)
+                         json.loads(Path(__file__).with_name('runtime.json').read_text()), args.allow_local, expected_variant=args.build_variant)
         print('Publication accepted for commit ' + result['commit'])
     except (ValueError, OSError, KeyError) as error:
         # Do not print response bodies, tokens, URLs or exception traces from the remote service.

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "name": "magiconion-legacy-trial-a11c93a97adbd25a",
+  "environment": {
+    "region": "japaneast",
+    "server": {
+      "vmSize": "Standard_F4as_v7"
+    },
+    "client": {
+      "vmSize": "Standard_F8as_v7"
+    },
+    "image": "ubuntu-24.04-x64-bench-v1",
+    "runtime": "aspnetcore-10-0-15-linux-x64-v1"
+  },
+  "build": {
+    "server": {
+      "source": "repository"
+    },
+    "client": {
+      "source": "repository"
+    }
+  },
+  "benchmark": {
+    "scenario": "broadcast30fps",
+    "serialization": "messagepack",
+    "protocol": "h2c",
+    "streams": 1,
+    "channels": 3000,
+    "warmupSeconds": 10,
+    "measurementSeconds": 180,
+    "iterations": 1
+  },
+  "execution": {
+    "maxRunMinutes": 10
+  }
+}

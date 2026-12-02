@@ -50,7 +50,7 @@ def validate_request(request):
         if len(artifact["url"]) > 256 or url.scheme != "https" or not url.hostname or not url.hostname.endswith(".blob.core.windows.net") or url.port not in (None, 443) or url.username or url.password or url.query or url.fragment or url.path != "/benchmarks/" + artifact["sha256"] + ".tar.gz":
             raise ValueError("invalid artifact source")
         benchmark = launch["benchmark"]
-        if set(benchmark) != {"scenario", "serialization", "protocol", "streams", "channels", "warmupSeconds", "measurementSeconds", "iterations"} or benchmark["scenario"] not in ("unary", "streaminghub") or benchmark["serialization"] not in ("messagepack", "memorypack") or benchmark["protocol"] not in ("h2c", "h2", "h3"):
+        if set(benchmark) != {"scenario", "serialization", "protocol", "streams", "channels", "warmupSeconds", "measurementSeconds", "iterations"} or benchmark["scenario"] not in ("unary", "streaminghub", "serverstreaming", "broadcast15fps", "broadcast30fps", "broadcast60fps") or benchmark["serialization"] not in ("messagepack", "memorypack") or benchmark["protocol"] not in ("h2c", "h2", "h3"):
             raise ValueError("unsupported benchmark")
         for key, low, high in (("streams", 1, 256), ("channels", 1, 10000), ("warmupSeconds", 0, 300), ("measurementSeconds", 1, 600), ("iterations", 1, 5)):
             if type(benchmark[key]) is not int or not low <= benchmark[key] <= high:

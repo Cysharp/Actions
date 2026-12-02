@@ -20,8 +20,9 @@ class CompatibilityTests(unittest.TestCase):
                 with self.assertRaises(ValueError): resolve(ROOT, key, '[]', True)
             else:
                 paths = resolve(ROOT, key, '[]', True)
-                self.assertEqual(8, len(paths))
-                self.assertEqual({'unary', 'streaminghub'}, {json.loads((ROOT / p).read_text())['benchmark']['scenario'] for p in paths})
+                expected = {path for row in report['entries'][key]['rows'] for path in row['paths']}
+                self.assertEqual(expected, set(paths))
+                self.assertTrue(1 <= len(paths) <= 16)
                 with self.assertRaises(ValueError): resolve(ROOT, key, '[]', False)
 
     def test_generated_conditions_preserve_ci_dimensions_and_timing(self):
@@ -32,11 +33,15 @@ class CompatibilityTests(unittest.TestCase):
                 for path in row['paths']:
                     config = json.loads((ROOT / path).read_text())
                     b, old = config['benchmark'], row['client']
-                    self.assertEqual((10, 10, 3), (b['warmupSeconds'], b['measurementSeconds'], b['iterations']))
+                    self.assertEqual((int(old.get('-w', 10)), int(old.get('-d', 10)), int(old['--rounds'])),
+                                     (b['warmupSeconds'], b['measurementSeconds'], b['iterations']))
                     self.assertEqual(int(old['--channels']), b['channels'])
                     self.assertEqual(int(old['--streams']), b['streams'])
                     self.assertEqual(old['--serialization'], b['serialization'])
                     self.assertEqual(old['--protocol'], b['protocol'])
+                    for role in ('client', 'server'):
+                        expected = {'source': 'nuget', 'version': '6.1.4'} if row[role + 'Build'] else {'source': 'repository'}
+                        self.assertEqual(expected, config['build'][role])
                     self.assertEqual(row['region'], config['environment']['region'])
                     self.assertEqual(row['timeoutMinutes'], config['execution']['maxRunMinutes'])
 
@@ -59,10 +64,10 @@ class CompatibilityTests(unittest.TestCase):
         for fault in ('scenario', 'build', 'option', 'property'):
             changed = dict(config)
             options = dict(row['client'])
-            if fault == 'scenario': options['-s'] = 'ServerStreaming'
+            if fault == 'scenario': options['-s'] = 'CustomScenario'
             if fault == 'option': options['--unmapped'] = 'true'
             if fault == 'property': changed['custom-setting'] = 'true'
-            changed['benchmark-client-run-script-args'] = template(options, '--p:UseNuGetClient=6.1.4' if fault == 'build' else '')
+            changed['benchmark-client-run-script-args'] = template(options, '--p:UseNuGetClient=9.9.9' if fault == 'build' else '')
             result, generated = legacy.convert(changed, {}, base)
             self.assertTrue(result['reasons'], fault)
             self.assertEqual([], generated, fault)

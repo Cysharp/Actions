@@ -68,7 +68,8 @@ jobs:
         shell: pwsh
         env:
           PACKAGE_DIRECTORY: ${{ runner.temp }}/benchmark-package
-        run: ./_benchmark-control/guest/build-artifacts.ps1 -MagicOnionDirectory ./_benchmark-source -OutputDirectory $env:PACKAGE_DIRECTORY
+          BUILD_VARIANT: ${{ steps.plan.outputs.build-variant }}
+        run: ./_benchmark-control/guest/build-artifacts.ps1 -MagicOnionDirectory ./_benchmark-source -OutputDirectory $env:PACKAGE_DIRECTORY -BuildVariant $env:BUILD_VARIANT
       - name: Transfer only immutable publication inputs
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:

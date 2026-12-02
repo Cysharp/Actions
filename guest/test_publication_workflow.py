@@ -45,6 +45,27 @@ class WorkflowTests(unittest.TestCase):
                     with self.assertRaises((ValueError,KeyError)):workflow.upload(env,token='fixture')
                     publish.assert_not_called()
 
+    def test_comparison_plan_requires_matching_package_variant_before_upload(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            env = self.fixture(root)
+            config_path = root / 'benchmark/configs/unary.json'
+            config = json.loads(config_path.read_text())
+            config['build']['client'] = {'source': 'nuget', 'version': '6.1.4'}
+            config_path.write_text(json.dumps(config))
+            name, variant = workflow.selection(env)
+            self.assertTrue(name.endswith('-nuget-client-6-1-4'))
+            runtime = test_artifact_manifest.ArtifactManifestTests().fixture(root)
+            package(root, runtime, env['BENCHMARK_TARGET_COMMIT'])
+            with patch('upload_artifacts.send') as send:
+                with self.assertRaisesRegex(ValueError, 'variant mismatch'):
+                    workflow.upload(env, token='fixture')
+                send.assert_not_called()
+            (root / 'build-metadata.json').write_text(json.dumps(dict(buildDate='2026-12-02', buildVariant=variant)))
+            with patch('upload_artifacts.send', side_effect=[{}, {}, {'commit': env['BENCHMARK_TARGET_COMMIT'], 'buildVariant': variant}]) as send:
+                self.assertEqual(name, workflow.upload(env, token='fixture'))
+                self.assertEqual(variant, json.loads(send.call_args.args[3])['buildVariant'])
+
     def test_build_package_upload_pipeline_checks_identity_and_content(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);env=self.fixture(root)

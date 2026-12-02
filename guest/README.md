@@ -8,7 +8,7 @@ Optional `runtime` carries version/url/sha512. `runtime.json` pins ASP.NET Core 
 
 Bind and Execute accept `launch` with artifact, benchmark, and maximumSeconds. Artifacts contain url/sha256, restricted to public HTTPS Azure Blob URLs ending in `/benchmarks/<sha256>.tar.gz`. SAS, credentials, redirects and arbitrary entry points are rejected. A trusted publisher must establish the artifact's provenance; its digest alone does not authenticate a producer. Downloads are capped at 256 MiB; extraction permits at most 20,000 regular files/directories and 1 GiB of declared content, with additional decompression and metadata-read bounds. Links, special files, duplicate paths and path escapes are rejected.
 
-The root-owned journal in `/var/lib/benchmark-guest` fences stale operations and returns completed results on duplicate requests. Bind creates a DynamicUser idle service and stages immutable lease files. Execute durably records launch intent before replacing the idle service with the benchmark. An uncertain launch is not repeated. The server report confirms startup; the client report requires exit code zero. Supported workloads are MagicOnion unary/streaminghub over h2c, h2, and h3 with messagepack/memorypack. TLS uses the existing benchmark certificate on the private pair network. h3 requires Ubuntu 24.04 libmsquic on both guests and exact HTTP/3 on the client. The workload Docker check runs all three protocols on the same pair with cleanup between runs. Cleanup stops the cgroup, verifies no processes or runtime directory remain, and removes extracted lease artifacts. Verified root-only archive caches remain for reuse.
+The root-owned journal in `/var/lib/benchmark-guest` fences stale operations and returns completed results on duplicate requests. Bind creates a DynamicUser idle service and stages immutable lease files. Execute durably records launch intent before replacing the idle service with the benchmark. An uncertain launch is not repeated. The server report confirms startup; the client report requires exit code zero. Supported workloads are MagicOnion Unary, StreamingHub, ServerStreaming, and Broadcast at 15/30/60 FPS over h2c, h2, and h3 with messagepack/memorypack. TLS uses the existing benchmark certificate on the private pair network. h3 requires Ubuntu 24.04 libmsquic on both guests and exact HTTP/3 on the client. The workload Docker check runs all three protocols on the same pair with cleanup between runs. Cleanup stops the cgroup, verifies no processes or runtime directory remain, and removes extracted lease artifacts. Verified root-only archive caches remain for reuse.
 
 ## Local checks
 
@@ -89,3 +89,13 @@ Validation: `python -m unittest discover -s guest -p test_publication_workflow.p
 Artifact display names are separate from runtime IDs and Blob names. Packaging writes `build-metadata.json` with the build date (`yyyy-MM-dd`, Asia/Tokyo); upload forwards this optional date to the authenticated publication API. The service derives `magiconion-net10-20261202-219e76a` from that date, the runtime major version and the first seven commit characters. The management table shows `.NET 10.0.15` separately. The complete commit and archive digests remain authoritative; seven-character SHAs are display-only.
 
 The publication retains its first recorded build date when identical bytes are uploaded again. Old packages without build metadata remain supported and show an unknown date; the service does not infer a build date from upload time or the runtime ID. Archive bytes and SHA-256 Blob keys do not include the display metadata. Do not rewrite historical dates when retrying an existing package.
+
+Build comparison packages using the same clean source revision and separate output directories:
+
+```powershell
+./guest/build-artifacts.ps1 -MagicOnionDirectory C:/github/cysharp/MagicOnion -OutputDirectory guest/.work/compare-client -BuildVariant nuget-client-6-1-4
+./guest/build-artifacts.ps1 -MagicOnionDirectory C:/github/cysharp/MagicOnion -OutputDirectory guest/.work/compare-server -BuildVariant nuget-server-6-1-4
+python guest/docker_workload.py --client-package guest/.work/compare-client --server-package guest/.work/compare-server
+```
+
+The comparison harness uses the repository build manifest and cache from the standard workload check. It measures repository and both NuGet variants on one isolated pair. The build-only workflow uses the variant derived from the public configuration. A publication job accepts one variant per package and matches the build metadata before uploading.
