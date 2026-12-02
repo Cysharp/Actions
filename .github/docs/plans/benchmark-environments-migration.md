@@ -2,16 +2,30 @@
 
 更新日: 2026-12-02。独立CLIとv2 Action/workflowを実装・ローカル検証。既存ADE workflowとMagicOnion側は未変更。
 
+## 成果物名とランタイムの分離（2026-12-02）
+
+成果物表示名は `magiconion-net10-20261202-219e76a`。ビルド日（Asia/Tokyo）を梱包時に別metadataへ記録し、発行APIへ渡す。ランタイムは管理Webの別欄に `.NET 10.0.15` と表示する。内部構成IDは `aspnetcore-10-0-15-linux-x64-v1` に整理。Blob名は引き続きSHA-256で、完全commitと内容digestによる照合は変更しない。旧パッケージの日付は推測せず不明とする。同一内容の再発行では最初のビルド日を維持する。
+
 ## 現在地
 
 - `src/BenchmarkCtl`と単体試験を追加。要求前のproof/キー保存、状態/接続準備待ち、heartbeat、開始、結果照会/公開projection保存、完了、取消/同一receipt再開を実装。
 - GitHub adapterはOIDC交換と更新、独立CLIの監督だけを担当。構成のcheckoutと制御コードの承認SHAを分離し、対象MagicOnionコードは実行しない。
-- reusable/manual v2 workflowを追加。main/保護environment/明示有効化/固定egress runnerを前提とし、既存経路は切り替えない。対象commit/runtimeの成果物は別の信頼済み発行経路で発行済みであることが必要。
+- reusable/manual v2 workflowを追加。main/保護environment/明示有効化/固定egress runnerを前提とし、既存経路は切り替えない。手動workflowはbuild/publication完了後に実行へ進む。execution reusable単独の呼出しは発行済み成果物が必要。
 - managed実行ではVMプロセスと結果保存をサービスが監督する。CLIはRunning→Collectingを待ち、保存済み結果を取得する。旧設計のRunnerからVMへ接続する方式は採用しない。
 - 公開側だけで実行可能なHTTP fake試験とOIDC adapter試験を追加。要求応答/開始/完了の応答喪失、準備中取消、結果未保存/不一致、proof維持、別requestの再開拒否を確認。
-- 次: 既存のloader/matrix・実行許可/進捗表示との互換、build/upload workflowとの接続、全既存測定条件の対応表。実GitHub/Azure認証・実VMとのE2E、本番切替は未実施。
+- 次: 既存のloader/matrix・実行許可/進捗表示との互換、全既存測定条件の対応表。実GitHub/Azure認証・実VMとのE2E、本番切替は未実施。
 
 利用・検証方法は[BenchmarkCtl](../../../src/BenchmarkCtl/README.md)と[実行API契約](../../../contracts/benchmark/execution-api.md)を参照。
+
+## build/upload接続（2026-12-02）
+
+前工程は `159e8c4` にコミット済み。この工程は未コミット。手動起動をbuild→publish→executeへ接続した。ビルドはOIDCなしのGitHub-hosted runner、発行は保護environment・専用Identityの固定egress runnerで分離する。最大16個の構成を検査し、同一commit/runtimeのビルドを共有する。設定/manifest/対象commit/runtime/digest不一致は拒否し、発行が失敗したら実行しない。
+
+固定runtime構成IDは `magiconion-net10-20261202-v1`。日付は構成版の定義日であり毎日更新しない。成果物の識別にはcommitとdigestを用い、GitHubの受渡し名にはprofile/commit/run/attemptを含める。旧sample IDは新しい構成へ移行し、旧発行記録の内容は変更しない。公開/管理側のfixtureと正規化digestを同期した。
+
+ローカル検証: CLI10件、Python package/upload/workflow9件・OIDC adapter4件、seiton4ファイル0 issues（既存のlocal action参照1件抑制）。実MagicOnionのServer/Clientをbuildし、ローカルAPIへ発行→要求→模擬実行/結果保存→完了を確認。管理Webで新profileと対象commitを検索し、両ファイルの内容一致を確認した。実buildにはNuGet脆弱性情報取得失敗の警告があり、クラウドVMでの測定や実OIDCを検証したものではない。
+
+GitHub受渡しの保持は1日。既存Azure保持とは別。Actions手動mainでの接続を先行し、MagicOnion自動起動/既存loader互換は次工程。既存ADEは未切替。実OIDC・GitHub job間受渡し・クラウド実行は未検証。
 
 ## 公開側の構成
 

@@ -19,7 +19,7 @@ MagicOnionは測定コードと通常の実行要求を持つ。環境と測定�
     "server": { "vmSize": "Standard_F4as_v7" },
     "client": { "vmSize": "Standard_F8as_v7" },
     "image": "ubuntu-24.04-x64-bench-v1",
-    "runtime": "dotnet-10-bench-v1"
+    "runtime": "magiconion-net10-20261202-v1"
   },
   "build": {
     "server": { "source": "repository" },

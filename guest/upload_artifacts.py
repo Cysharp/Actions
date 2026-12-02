@@ -1,4 +1,5 @@
 """Upload prebuilt OSS artifacts. Never executes source, builds, or private repository code."""
+from datetime import date
 import argparse
 import json
 import os
@@ -52,6 +53,14 @@ def publish(work, expected_commit, runtime_id, base, token, runtime, allow_local
     if not token or any(ord(c) < 33 or ord(c) > 126 for c in token): raise ValueError('missing or invalid publisher token')
     manifest = load(work, runtime)
     if manifest['targetCommit'] != expected_commit: raise ValueError('source commit mismatch')
+    metadata = work / 'build-metadata.json'
+    build_date = None
+    if metadata.exists():
+        if metadata.is_symlink() or metadata.is_junction() or metadata.stat().st_size > 256:
+            raise ValueError('invalid build metadata')
+        build_date = json.loads(metadata.read_text(encoding='utf-8'))['buildDate']
+        if not isinstance(build_date, str) or len(build_date) != 10 or date.fromisoformat(build_date).isoformat() != build_date:
+            raise ValueError('invalid build date')
     for role in ('server', 'client'):
         digest = manifest[role]['sha256']
         archive = work / 'cache' / (digest + '.tar.gz')
@@ -59,6 +68,7 @@ def publish(work, expected_commit, runtime_id, base, token, runtime, allow_local
         send(base, token, 'artifact-content/' + digest, archive, binary=True, local=allow_local)
     body = dict(repository='Cysharp/MagicOnion', commit=expected_commit, runtime=runtime_id, runtimeArchive=runtime,
                 serverSha256=manifest['server']['sha256'], clientSha256=manifest['client']['sha256'])
+    if build_date is not None: body['buildDate'] = build_date
     return send(base, token, 'publications', json.dumps(body, separators=(',', ':')).encode(), local=allow_local)
 
 if __name__ == '__main__':

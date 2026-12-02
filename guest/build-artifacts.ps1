@@ -1,10 +1,11 @@
-﻿param([Parameter(Mandatory)][string]$MagicOnionDirectory, [Parameter(Mandatory)][string]$OutputDirectory)
+param([Parameter(Mandatory)][string]$MagicOnionDirectory, [Parameter(Mandatory)][string]$OutputDirectory)
 $ErrorActionPreference = 'Stop'
 # Run in a build-only job, before granting any publisher token or federation permission.
-if ($env:BENCHMARK_PUBLISH_TOKEN) { throw 'Do not build with publisher credentials.' }
+if ($env:BENCHMARK_PUBLISH_TOKEN -or $env:ACTIONS_ID_TOKEN_REQUEST_TOKEN) { throw 'Do not build with publisher credentials.' }
 $sourcePath = (Resolve-Path -LiteralPath $MagicOnionDirectory).Path
-$commit = (& git -C $sourcePath rev-parse HEAD).Trim()
-if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve source commit.' }
+$commit = & git -C $sourcePath rev-parse HEAD
+if ($LASTEXITCODE -ne 0 -or -not $commit) { throw 'Cannot resolve source commit.' }
+$commit = $commit.Trim()
 $changes = & git -C $sourcePath status --porcelain --untracked-files=normal
 if ($LASTEXITCODE -ne 0 -or $changes) { throw 'Use a clean trusted MagicOnion checkout.' }
 $outputPath = [IO.Path]::GetFullPath($OutputDirectory)

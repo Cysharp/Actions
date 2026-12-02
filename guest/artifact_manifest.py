@@ -1,4 +1,5 @@
 """Package trusted local publish output without cloud credentials."""
+from datetime import datetime, timezone, timedelta
 import gzip
 import hashlib
 import json
@@ -52,6 +53,7 @@ def package(work, runtime, commit, source_root=None):
     temporary = work / 'artifact-manifest.tmp'
     temporary.write_text(json.dumps(manifest, sort_keys=True, separators=(',', ':')), encoding='utf-8')
     temporary.replace(work / 'artifact-manifest.json')
+    (work / 'build-metadata.json').write_text(json.dumps({'buildDate': datetime.now(timezone(timedelta(hours=9))).strftime('%Y-%m-%d')}), encoding='utf-8')
     return manifest
 
 

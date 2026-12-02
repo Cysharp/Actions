@@ -24,11 +24,26 @@ class UploadTests(unittest.TestCase):
                 self.assertEqual(3, call.call_count)
                 body = json.loads(call.call_args.args[3])
                 self.assertEqual(runtime, body['runtimeArchive'])
+                self.assertEqual(json.loads((root/'build-metadata.json').read_text())['buildDate'], body['buildDate'])
                 self.assertNotIn('url', body)
                 self.assertNotIn('server', body)
             with patch('upload_artifacts.send') as call:
                 with self.assertRaises(ValueError): publish(root, 'b' * 40, 'runtime-v1', 'https://publisher.example', 'token', runtime)
                 call.assert_not_called()
+
+    def test_invalid_build_date_is_rejected_before_upload(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);runtime=test_artifact_manifest.ArtifactManifestTests().fixture(root)
+            package(root,runtime,'a'*40)
+            for date in ('2026-02-30','20261202',None):
+                (root/'build-metadata.json').write_text(json.dumps({'buildDate':date}))
+                with patch('upload_artifacts.send') as call:
+                    with self.assertRaises(ValueError):publish(root,'a'*40,'runtime-v1','https://publisher.example','token',runtime)
+                    call.assert_not_called()
+            (root/'build-metadata.json').unlink()
+            with patch('upload_artifacts.send',return_value={}) as call:
+                publish(root,'a'*40,'runtime-v1','https://publisher.example','token',runtime)
+                self.assertNotIn('buildDate',json.loads(call.call_args.args[3]))
 
     def test_retry_reopens_the_same_binary_and_does_not_follow_redirect(self):
         with tempfile.TemporaryDirectory() as directory:
