@@ -2,6 +2,10 @@ name: Benchmark build and publish v2
 on:
   workflow_call:
     inputs:
+      control-commit:
+        description: Immutable Actions control SHA for an approved schedule.
+        required: false
+        type: string
       target-commit:
         description: Exact MagicOnion commit to build without publisher credentials.
         required: true
@@ -17,13 +21,18 @@ on:
 permissions: {}
 jobs:
   build:
-    if: ${{ github.repository == 'Cysharp/Actions' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && vars.BENCHMARK_V2_ENABLED == 'true' }}
+    if: >-
+      ${{ github.ref == 'refs/heads/main' && vars.BENCHMARK_V2_ENABLED == 'true' &&
+      ((github.repository == 'Cysharp/Actions' && github.event_name == 'workflow_dispatch') ||
+      (github.repository == 'Cysharp/MagicOnion' && vars.BENCHMARK_V2_SCHEDULE_ENABLED == 'true' && inputs.control-commit != '' &&
+      github.workflow_ref == 'Cysharp/MagicOnion/.github/workflows/benchmark-v2.yaml@refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: read
     env:
-      BENCHMARK_CONTROL_SHA: ${{ vars.BENCHMARK_CONTROL_SHA }}
+      BENCHMARK_CONTROL_SHA: ${{ inputs.control-commit || vars.BENCHMARK_CONTROL_SHA }}
       BENCHMARK_TARGET_COMMIT: ${{ inputs.target-commit }}
       BENCHMARK_CONFIG_COMMIT: ${{ inputs.configuration-commit }}
       BENCHMARK_CONFIG_PATHS: ${{ inputs.configuration-paths }}
@@ -39,7 +48,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           repository: Cysharp/Actions
-          ref: ${{ vars.BENCHMARK_CONTROL_SHA }}
+          ref: ${{ inputs.control-commit || vars.BENCHMARK_CONTROL_SHA }}
           path: _benchmark-control
           persist-credentials: false
       - name: Checkout configuration data
@@ -82,7 +91,7 @@ jobs:
           retention-days: 1
   publish:
     needs: build
-    environment: benchmark-publisher
+    environment: ${{ github.repository == 'Cysharp/MagicOnion' && 'benchmark-scheduled-publisher' || 'benchmark-publisher' }}
     runs-on: [self-hosted, benchmark-control]
     timeout-minutes: 20
     permissions:
@@ -90,7 +99,7 @@ jobs:
       actions: read
       id-token: write
     env:
-      BENCHMARK_CONTROL_SHA: ${{ vars.BENCHMARK_CONTROL_SHA }}
+      BENCHMARK_CONTROL_SHA: ${{ inputs.control-commit || vars.BENCHMARK_CONTROL_SHA }}
       BENCHMARK_TARGET_COMMIT: ${{ inputs.target-commit }}
       BENCHMARK_CONFIG_COMMIT: ${{ inputs.configuration-commit }}
       BENCHMARK_CONFIG_PATHS: ${{ inputs.configuration-paths }}
@@ -106,7 +115,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           repository: Cysharp/Actions
-          ref: ${{ vars.BENCHMARK_CONTROL_SHA }}
+          ref: ${{ inputs.control-commit || vars.BENCHMARK_CONTROL_SHA }}
           path: _benchmark-control
           persist-credentials: false
       - name: Checkout configuration data

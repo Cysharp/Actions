@@ -102,14 +102,14 @@ def inventory(source):
     client_source = (source / 'perf/BenchmarkApp/PerformanceTest.Client/Program.cs').read_text(encoding='utf-8-sig')
     if not re.search(r'int warmup = 10\b', client_source) or not re.search(r'int duration = 10\b', client_source) or 'x == ScenarioType.Unary || x == ScenarioType.StreamingHub' not in client_source:
         raise ValueError('Client defaults or CI expansion changed; review the mapping before regenerating.')
-    contracts = {path: hashlib.sha256((source / path).read_bytes()).hexdigest() for path in (
+    contracts = {path: hashlib.sha256((source / path).read_bytes().replace(b'\r\n', b'\n')).hexdigest() for path in (
         'perf/BenchmarkApp/PerformanceTest.Client/Program.cs', '.github/scripts/benchmark-client-run.sh',
         '.github/scripts/benchmark-server-run.sh', '.github/scripts/benchmark-server-stop.sh')}
     base = json.loads((ROOT / 'benchmark/configs/unary.json').read_text())
     entries, suites, generated = {}, {}, {}
     for file in sorted((source / 'perf/BenchmarkApp/configs').glob('*.yaml')):
         config = yaml.safe_load(file.read_text(encoding='utf-8-sig'))
-        entry = dict(sha256=hashlib.sha256(file.read_bytes()).hexdigest())
+        entry = dict(sha256=hashlib.sha256(file.read_bytes().replace(b'\r\n', b'\n')).hexdigest())
         entries[file.stem] = entry
         if config.get('type') == 'loader':
             entry['branches'] = config['branch-configs']
@@ -124,7 +124,6 @@ def inventory(source):
             candidates.extend(outputs)
         blocked = sorted({reason for row in entry['rows'] for reason in row['reasons']})
         paths = list(dict.fromkeys(path for path, _ in candidates))
-        if len(paths) > 16: blocked.append('more than sixteen configurations')
         suites[file.stem] = dict(paths=[] if blocked else paths, blocked=blocked)
         if not blocked: generated.update(candidates)
     for key, entry in entries.items():

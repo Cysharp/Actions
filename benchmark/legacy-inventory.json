@@ -1,7 +1,7 @@
 {
-  "sourceCommit": "68af158776480f282b00be359b3cdb3bb15cba8d",
+  "sourceCommit": "ce1c9843ff0e82825bd2b535e91e57937ed985ba",
   "sourceContracts": {
-    "perf/BenchmarkApp/PerformanceTest.Client/Program.cs": "f5bffa3e8fa02dd8ff18dedae0c2f85bee1705553959ddb14c99d0b89e9f5489",
+    "perf/BenchmarkApp/PerformanceTest.Client/Program.cs": "70ddfc4c0bc5a3faddeaaf6a4cc0c5f44572850570d970b0099b33105a963182",
     ".github/scripts/benchmark-client-run.sh": "96a8b45202d008937071170d7d8deefc592fbcc6b2d253143fc2cb7346254ac7",
     ".github/scripts/benchmark-server-run.sh": "60ed14255c7139aa6f644202418d0ecaf93f24f97c92715bbcd4b5902328e6d5",
     ".github/scripts/benchmark-server-stop.sh": "e09d0fcacdb87a5c0197ad25be1b008e8b3886b1b65c6671573405a41755cdac"
@@ -4078,16 +4078,74 @@
       "blocked": []
     },
     "schedule_memorypack": {
-      "paths": [],
-      "blocked": [
-        "more than sixteen configurations"
-      ]
+      "paths": [
+        "benchmark/configs/legacy/44cfe80975157311.json",
+        "benchmark/configs/legacy/bb9ae8b60408babb.json",
+        "benchmark/configs/legacy/97496c9738a90883.json",
+        "benchmark/configs/legacy/dd52ec79ca39d55d.json",
+        "benchmark/configs/legacy/6f4ef655cba93618.json",
+        "benchmark/configs/legacy/4072f241ef5d027c.json",
+        "benchmark/configs/legacy/08379b69f75432c7.json",
+        "benchmark/configs/legacy/f3a8c4abbe8606cb.json",
+        "benchmark/configs/legacy/dccc4b7b0e5b4177.json",
+        "benchmark/configs/legacy/eb2c5cb28fbb904e.json",
+        "benchmark/configs/legacy/3a564a058dddb020.json",
+        "benchmark/configs/legacy/e9dc2eb4889bf8a9.json",
+        "benchmark/configs/legacy/06afc95e86bb03ca.json",
+        "benchmark/configs/legacy/12281f6321e3ad09.json",
+        "benchmark/configs/legacy/63208b7b153e2a35.json",
+        "benchmark/configs/legacy/9b758d787a4a1cfc.json",
+        "benchmark/configs/legacy/ced8a7f8a68f4f14.json",
+        "benchmark/configs/legacy/8201689ee1568878.json",
+        "benchmark/configs/legacy/a029eb4ff385c54e.json",
+        "benchmark/configs/legacy/947a3b8d1ab570ee.json",
+        "benchmark/configs/legacy/dc71f534b233584f.json",
+        "benchmark/configs/legacy/a061846f7888a729.json",
+        "benchmark/configs/legacy/c3cbd991cf766ecc.json",
+        "benchmark/configs/legacy/4017f4a4278f2a66.json",
+        "benchmark/configs/legacy/25d2a7676624c5a5.json",
+        "benchmark/configs/legacy/bc1b7295fcecc6bc.json",
+        "benchmark/configs/legacy/bce00f6922063480.json",
+        "benchmark/configs/legacy/3f7bf2ec3d3499a6.json",
+        "benchmark/configs/legacy/853d0abb84af045b.json",
+        "benchmark/configs/legacy/357d4f3e2c94a994.json"
+      ],
+      "blocked": []
     },
     "schedule_messagepack": {
-      "paths": [],
-      "blocked": [
-        "more than sixteen configurations"
-      ]
+      "paths": [
+        "benchmark/configs/legacy/da79e1ecc1700638.json",
+        "benchmark/configs/legacy/7a299eece83d1077.json",
+        "benchmark/configs/legacy/42a249ad8ac1cff6.json",
+        "benchmark/configs/legacy/7dbb033cbc9bd28e.json",
+        "benchmark/configs/legacy/78964662fb1789c1.json",
+        "benchmark/configs/legacy/8531fef972aa992f.json",
+        "benchmark/configs/legacy/954b44d36f50377d.json",
+        "benchmark/configs/legacy/401bf5d8ddec6526.json",
+        "benchmark/configs/legacy/31c3c8dfa3ab722c.json",
+        "benchmark/configs/legacy/37fb3cb2c7ceada9.json",
+        "benchmark/configs/legacy/fc907eb5ef264224.json",
+        "benchmark/configs/legacy/302787960fef98a9.json",
+        "benchmark/configs/legacy/457c5019e3b46d43.json",
+        "benchmark/configs/legacy/8273ed4df7915d9d.json",
+        "benchmark/configs/legacy/3d8a574206ff4e8a.json",
+        "benchmark/configs/legacy/332dd447e151fa2d.json",
+        "benchmark/configs/legacy/2e363ac9fa273c41.json",
+        "benchmark/configs/legacy/38b76a3ad5702658.json",
+        "benchmark/configs/legacy/cf408c92ab7f57bd.json",
+        "benchmark/configs/legacy/f8978d301c7ea77a.json",
+        "benchmark/configs/legacy/16e82b349ea50bd6.json",
+        "benchmark/configs/legacy/88d3f0cc86804bce.json",
+        "benchmark/configs/legacy/12f77f3c088c7ed9.json",
+        "benchmark/configs/legacy/545944a8ab4883ac.json",
+        "benchmark/configs/legacy/b22243ad33130bd0.json",
+        "benchmark/configs/legacy/a318e0bc319a2e35.json",
+        "benchmark/configs/legacy/29899e51c3513056.json",
+        "benchmark/configs/legacy/6cf79e4262481690.json",
+        "benchmark/configs/legacy/0466caf999b79071.json",
+        "benchmark/configs/legacy/3af1a7b86f0c63ae.json"
+      ],
+      "blocked": []
     },
     "schedule_serverstreaming": {
       "paths": [

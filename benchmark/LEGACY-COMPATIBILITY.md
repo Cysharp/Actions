@@ -1,6 +1,6 @@
 # Legacy benchmark compatibility (v2 trial)
 
-Source: MagicOnion `68af158776480f282b00be359b3cdb3bb15cba8d`. Inventory: 22 YAML files, 126 execution matrix rows, one loader with six branches.
+The reviewed source revision is recorded in `legacy-inventory.json`. The inventory covers 22 YAML files, 126 execution matrix rows, and one loader with six branches.
 
 This is an opt-in trial with a new baseline, not a drop-in replacement for ADE. Existing MagicOnion triggers and ADE workflows remain unchanged. No workflow has been dispatched by this change.
 
@@ -25,16 +25,16 @@ This is an opt-in trial with a new baseline, not a drop-in replacement for ADE. 
 
 ## Complete suite inventory
 
-A suite with any unsupported row is rejected as a whole. No partial schedule. Nineteen suites fit the 16-configuration limit, deduplicated into 144 configuration files. Individual row options and build arguments are in `legacy-inventory.json`.
+A suite with any unsupported row is rejected as a whole. Nineteen suites fit the single-request planning limit of 16 configurations. Two scheduled suites are split. Across the inventory, 196 distinct public configurations represent supported rows. Individual row options and build arguments are in `legacy-inventory.json`.
 
 | Source YAML | Matrix rows | Trial paths | Status |
 | --- | ---: | ---: | --- |
 | issue | 4 | 8 | Trial only; acknowledge baseline differences |
-| schedule | 6 branches | 0 | multi-branch loader requires exact target SHAs and all child conditions; no partial execution |
+| schedule | 6 branches | 97 | Opt-in v2 schedule, eight shards |
 | schedule_broadcast_memorypack | 6 | 6 | Trial only; acknowledge baseline differences |
 | schedule_broadcast_messagepack | 6 | 6 | Trial only; acknowledge baseline differences |
-| schedule_memorypack | 15 | 0 | more than sixteen configurations |
-| schedule_messagepack | 15 | 0 | more than sixteen configurations |
+| schedule_memorypack | 15 | 30 | Scheduled in shards of 16 and 14 |
+| schedule_messagepack | 15 | 30 | Scheduled in shards of 16 and 14 |
 | schedule_serverstreaming | 15 | 15 | Trial only; acknowledge baseline differences |
 | workflow_dispatch_broadcast | 9 | 9 | Trial only; acknowledge baseline differences |
 | workflow_dispatch_memorypack_h2 | 4 | 8 | Trial only; acknowledge baseline differences |
@@ -54,9 +54,13 @@ A suite with any unsupported row is rejected as a whole. No partial schedule. Ni
 
 ## Actions connection
 
-Use `benchmark-manual-v2.yaml` on Actions main with the existing `BENCHMARK_V2_ENABLED` gate. Set exact target/configuration commits and `legacy-suite` to one of the four supported names. Set `accept-baseline-change=true` only after reviewing the differences above. An empty suite retains the explicit configuration-paths mode. Selecting a suite replaces configuration-paths. Generated configurations must be committed in the chosen public configuration revision; local edits are not available to GitHub.
+Use `benchmark-manual-v2.yaml` on Actions main with the existing `BENCHMARK_V2_ENABLED` gate. Set exact target/configuration commits and choose a supported `legacy-suite` with at most 16 configurations. Set `accept-baseline-change=true` after reviewing the differences above. An empty suite retains the explicit configuration-paths mode. Selecting a suite replaces configuration-paths. Commit generated configurations in the chosen public configuration revision.
 
-The plan job has contents:read only. Trusted, SHA-pinned control code checks both github.actor and github.triggering_actor through the existing benchmark-runnable action before build/publish/execute. The configured publisher/execution environments and OIDC gates remain in place. Dynamic branch/PR heads are not resolved here. The schedule loader is recorded but blocked until all child conditions and exact target SHAs are supported.
+The plan job has contents:read only. Trusted, SHA-pinned control code checks both github.actor and github.triggering_actor through the existing benchmark-runnable action before build/publish/execute. The configured publisher/execution environments and OIDC gates remain in place.
+
+MagicOnion calls `benchmark-schedule-v2.yaml` by full SHA and separately pins the control checkout and public configuration checkout. The workflow uses the event's `github.sha` as the exact source revision for each of the six existing `main` branches. If the reviewed loader or a child YAML changes at that revision, regenerate and review the inventory, then update the configuration SHA. A mismatch blocks the entire plan before publishing.
+
+The scheduled workflow checks both `BENCHMARK_V2_ENABLED` and `BENCHMARK_V2_SCHEDULE_ENABLED`. Protect the MagicOnion `benchmark-execution` and `benchmark-scheduled-publisher` environments before enabling it. A run builds and publishes each of the three required variants once, then executes all eight shards. Use a full workflow rerun if artifact transfer fails; artifact names include the run attempt.
 
 Plan summary lists public paths; final summary lists plan/publication/execution outcomes. The CLI already logs phase changes on stderr and publishes only sanitized result JSON. No PR/issue comments or reactions are sent by this trial workflow. The old progress-comment action and old workflows are unchanged.
 

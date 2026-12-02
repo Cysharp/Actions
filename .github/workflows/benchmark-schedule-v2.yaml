@@ -1,0 +1,124 @@
+name: Benchmark schedule v2
+on:
+  workflow_call:
+    inputs:
+      control-commit:
+        description: Full SHA of the approved Actions control code.
+        required: true
+        type: string
+      configuration-commit:
+        description: Full SHA of the reviewed Actions schedule inventory and configurations.
+        required: true
+        type: string
+permissions: {}
+jobs:
+  plan:
+    if: >-
+      ${{ github.repository == 'Cysharp/MagicOnion' && github.ref == 'refs/heads/main' &&
+      github.workflow_ref == 'Cysharp/MagicOnion/.github/workflows/benchmark-v2.yaml@refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+      vars.BENCHMARK_V2_ENABLED == 'true' && vars.BENCHMARK_V2_SCHEDULE_ENABLED == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      publications: ${{ steps.plan.outputs.publications }}
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - name: Validate revision inputs
+        shell: bash
+        env:
+          CONTROL_SHA: ${{ inputs.control-commit }}
+          CONFIG_SHA: ${{ inputs.configuration-commit }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          [[ "$CONTROL_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$CONFIG_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$TARGET_SHA" =~ ^[a-f0-9]{40}$ ]]
+      - name: Checkout trusted Actions code
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          repository: Cysharp/Actions
+          ref: ${{ inputs.control-commit }}
+          path: _benchmark-control
+          persist-credentials: false
+      - name: Check actor for a manual request
+        id: actor
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        # seiton: disable-next-line unpinned-uses
+        uses: ./_benchmark-control/.github/actions/benchmark-runnable
+        with:
+          username: ${{ github.actor }}
+      - name: Check actor for a manual request or retry
+        id: retry-actor
+        if: ${{ github.event_name == 'workflow_dispatch' || github.run_attempt > 1 }}
+        # seiton: disable-next-line unpinned-uses
+        uses: ./_benchmark-control/.github/actions/benchmark-runnable
+        with:
+          username: ${{ github.triggering_actor }}
+      - name: Reject unauthorized actors
+        if: >-
+          ${{ (github.event_name == 'workflow_dispatch' && steps.actor.outputs.authorized != 'true') ||
+          ((github.event_name == 'workflow_dispatch' || github.run_attempt > 1) && steps.retry-actor.outputs.authorized != 'true') }}
+        shell: bash
+        run: exit 1
+      - name: Checkout approved configuration data
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          repository: Cysharp/Actions
+          ref: ${{ inputs.configuration-commit }}
+          path: _benchmark-config
+          persist-credentials: false
+      - name: Checkout scheduled MagicOnion revision as data
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          ref: ${{ github.sha }}
+          path: _benchmark-source
+          persist-credentials: false
+      - name: Plan all loader branches
+        id: plan
+        shell: bash
+        env:
+          BENCHMARK_CONTROL_SHA: ${{ inputs.control-commit }}
+          BENCHMARK_CONFIG_COMMIT: ${{ inputs.configuration-commit }}
+          BENCHMARK_TARGET_COMMIT: ${{ github.sha }}
+          BENCHMARK_CONFIG_ROOT: ${{ github.workspace }}/_benchmark-config
+          BENCHMARK_SOURCE_ROOT: ${{ github.workspace }}/_benchmark-source
+        run: python3 _benchmark-control/benchmark/tools/schedule_plan.py
+  publish:
+    name: Publish ${{ matrix.variant }}
+    needs: plan
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.publications || '[]') }}
+    uses: ./.github/workflows/benchmark-publish-v2.yaml
+    with:
+      control-commit: ${{ inputs.control-commit }}
+      configuration-commit: ${{ inputs.configuration-commit }}
+      target-commit: ${{ github.sha }}
+      configuration-paths: ${{ matrix.paths }}
+  benchmark:
+    name: Execute ${{ matrix.key }}
+    needs: [plan, publish]
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.shards || '[]') }}
+    uses: ./.github/workflows/benchmark-execute-v2.yaml
+    with:
+      control-commit: ${{ inputs.control-commit }}
+      configuration-commit: ${{ inputs.configuration-commit }}
+      target-branch: ${{ matrix.branch }}
+      target-commit: ${{ matrix.target }}
+      configuration-paths: ${{ matrix.paths }}
+      job-key: ${{ matrix.key }}

@@ -1,10 +1,13 @@
 import json
+import hashlib
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 import yaml
 import legacy_inventory as legacy
 from suite_plan import resolve
+from schedule_plan import resolve_schedule
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -19,10 +22,14 @@ class CompatibilityTests(unittest.TestCase):
                 self.assertEqual([], suite['paths'], key)
                 with self.assertRaises(ValueError): resolve(ROOT, key, '[]', True)
             else:
-                paths = resolve(ROOT, key, '[]', True)
+                paths = suite['paths']
                 expected = {path for row in report['entries'][key]['rows'] for path in row['paths']}
                 self.assertEqual(expected, set(paths))
-                self.assertTrue(1 <= len(paths) <= 16)
+                self.assertGreater(len(paths), 0)
+                if len(paths) > 16:
+                    with self.assertRaises(ValueError): resolve(ROOT, key, '[]', True)
+                else:
+                    self.assertEqual(paths, resolve(ROOT, key, '[]', True))
                 with self.assertRaises(ValueError): resolve(ROOT, key, '[]', False)
 
     def test_generated_conditions_preserve_ci_dimensions_and_timing(self):
@@ -97,6 +104,35 @@ class CompatibilityTests(unittest.TestCase):
             self.assertEqual('${{ needs.plan.outputs.configuration-paths }}', jobs[name]['with']['configuration-paths'])
         self.assertNotIn('issue_comment', workflow['on'])
         self.assertNotIn('schedule', workflow['on'])
+
+    def test_schedule_splits_all_six_branches_and_publishes_each_variant_once(self):
+        report = json.loads((ROOT / 'benchmark/legacy-inventory.json').read_text())
+        loader = report['entries']['schedule']
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / 'source'
+            config = Path(directory) / 'actions'
+            shutil.copytree(ROOT / 'benchmark/configs', config / 'benchmark/configs')
+            branches = [(Path(branch['config']), report['entries'][Path(branch['config']).stem]) for branch in loader['branches']]
+            for relative, entry in [(Path('perf/BenchmarkApp/configs/schedule.yaml'), loader), *branches]:
+                file = source / relative
+                file.parent.mkdir(parents=True, exist_ok=True)
+                content = relative.as_posix().encode()
+                file.write_bytes(content)
+                entry['sha256'] = hashlib.sha256(content).hexdigest()
+            (config / 'benchmark/legacy-inventory.json').write_text(json.dumps(report))
+            target = 'a' * 40
+            publication, shards = resolve_schedule(config, source, target)
+            self.assertEqual({'repository', 'nuget-client-6-1-4', 'nuget-server-6-1-4'}, {job['variant'] for job in publication})
+            self.assertEqual(3, len(publication))
+            self.assertEqual([16, 14, 16, 14, 15, 8, 8, 6], [len(json.loads(shard['paths'])) for shard in shards])
+            self.assertEqual(8, len({shard['key'] for shard in shards}))
+            self.assertEqual({target}, {shard['target'] for shard in shards})
+            self.assertEqual({'main'}, {shard['branch'] for shard in shards})
+            self.assertEqual([path for relative, _ in branches for path in report['suites'][relative.stem]['paths']],
+                             [path for shard in shards for path in json.loads(shard['paths'])])
+            (source / branches[-1][0]).write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'schedule inputs changed'):
+                resolve_schedule(config, source, target)
 
 
 if __name__ == '__main__': unittest.main()
