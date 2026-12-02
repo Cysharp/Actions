@@ -1,0 +1,64 @@
+name: Benchmark run
+description: Request and supervise a benchmark through the execution API.
+inputs:
+  configuration-root:
+    description: Checkout directory containing approved public configuration data.
+    required: true
+  configuration-path:
+    description: Path under benchmark/configs in the configuration checkout.
+    required: true
+  configuration-commit:
+    description: Exact configuration commit SHA.
+    required: true
+  target-commit:
+    description: Exact MagicOnion commit with already published artifacts.
+    required: true
+  job-key:
+    description: Unique caller and matrix key.
+    required: true
+  endpoint:
+    description: Approved execution API endpoint.
+    required: true
+  tenant-id:
+    description: Resource tenant ID.
+    required: true
+  client-id:
+    description: Execution caller application ID.
+    required: true
+  audience:
+    description: Execution API application ID.
+    required: true
+  result-path:
+    description: Public measurements JSON output path, separate from private state.
+    required: true
+outputs:
+  run-id:
+    description: Public run ID after confirmed completion.
+    value: ${{ steps.run.outputs.run-id }}
+runs:
+  using: composite
+  steps:
+    - name: Build independent CLI from trusted control checkout
+      shell: bash
+      env:
+        CONTROL_ROOT: ${{ github.action_path }}/../../..
+        CLI_OUTPUT: ${{ runner.temp }}/benchmark-ctl
+      working-directory: ${{ github.action_path }}/../../..
+      run: dotnet publish "$CONTROL_ROOT/src/BenchmarkCtl/BenchmarkCtl.csproj" -c Release -o "$CLI_OUTPUT"
+    - name: Request and supervise benchmark
+      id: run
+      shell: bash
+      env:
+        ADAPTER: ${{ github.action_path }}/github_adapter.py
+        BENCHMARK_CTL: ${{ runner.temp }}/benchmark-ctl/BenchmarkCtl.dll
+        BENCHMARK_CONFIG_ROOT: ${{ inputs.configuration-root }}
+        BENCHMARK_CONFIG_PATH: ${{ inputs.configuration-path }}
+        BENCHMARK_CONFIG_COMMIT: ${{ inputs.configuration-commit }}
+        BENCHMARK_TARGET_COMMIT: ${{ inputs.target-commit }}
+        BENCHMARK_JOB_KEY: ${{ inputs.job-key }}
+        BENCHMARK_ENDPOINT: ${{ inputs.endpoint }}
+        BENCHMARK_TENANT: ${{ inputs.tenant-id }}
+        BENCHMARK_CLIENT: ${{ inputs.client-id }}
+        BENCHMARK_AUDIENCE: ${{ inputs.audience }}
+        BENCHMARK_RESULT: ${{ inputs.result-path }}
+      run: exec python3 "$ADAPTER"

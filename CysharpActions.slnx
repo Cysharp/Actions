@@ -5,4 +5,6 @@
   </Folder>
   <Project Path="src/CysharpActions.Tests/CysharpActions.Tests.csproj" />
   <Project Path="src/CysharpActions/CysharpActions.csproj" />
+  <Project Path="src/BenchmarkCtl/BenchmarkCtl.csproj" />
+  <Project Path="src/BenchmarkCtl.Tests/BenchmarkCtl.Tests.csproj" />
 </Solution>

@@ -1,0 +1,90 @@
+name: Benchmark execution v2
+on:
+  workflow_call:
+    inputs:
+      target-commit:
+        description: Exact MagicOnion SHA with previously published artifacts.
+        required: true
+        type: string
+      configuration-commit:
+        description: Exact Actions configuration SHA, independent from control code.
+        required: true
+        type: string
+      configuration-paths:
+        description: JSON array of public configuration paths.
+        required: false
+        default: '["benchmark/configs/unary.json"]'
+        type: string
+      job-key:
+        description: Unique caller job identity.
+        required: true
+        type: string
+permissions: {}
+jobs:
+  execute:
+    if: >-
+      ${{ vars.BENCHMARK_V2_ENABLED == 'true' && github.ref == 'refs/heads/main' &&
+      github.event_name != 'pull_request' && github.event_name != 'pull_request_target' &&
+      (github.repository == 'Cysharp/MagicOnion' || github.repository == 'Cysharp/Actions') }}
+    environment: benchmark-execution
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: [self-hosted, benchmark-control]
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        configuration: ${{ fromJSON(inputs.configuration-paths) }}
+    steps:
+      - name: Validate approved code and data revisions
+        shell: bash
+        env:
+          CONTROL_SHA: ${{ vars.BENCHMARK_CONTROL_SHA }}
+          CONFIG_SHA: ${{ inputs.configuration-commit }}
+          TARGET_SHA: ${{ inputs.target-commit }}
+        run: |
+          [[ "$CONTROL_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$CONFIG_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$TARGET_SHA" =~ ^[a-f0-9]{40}$ ]]
+      - name: Checkout trusted control implementation
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          repository: Cysharp/Actions
+          ref: ${{ vars.BENCHMARK_CONTROL_SHA }}
+          path: _benchmark-control
+          persist-credentials: false
+      - name: Checkout configuration data
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          repository: Cysharp/Actions
+          ref: ${{ inputs.configuration-commit }}
+          path: _benchmark-config
+          persist-credentials: false
+      - name: Setup CLI SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Execute approved benchmark
+        # Checked out above from the approved full SHA; path exists only on the runner.
+        # seiton: disable-next-line unpinned-uses
+        uses: ./_benchmark-control/.github/actions/benchmark-run
+        with:
+          configuration-root: ${{ github.workspace }}/_benchmark-config
+          configuration-path: ${{ matrix.configuration }}
+          configuration-commit: ${{ inputs.configuration-commit }}
+          target-commit: ${{ inputs.target-commit }}
+          job-key: ${{ inputs.job-key }}-${{ strategy.job-index }}
+          endpoint: ${{ vars.BENCHMARK_EXECUTION_ENDPOINT }}
+          tenant-id: ${{ vars.BENCHMARK_TENANT_ID }}
+          client-id: ${{ vars.BENCHMARK_EXECUTION_CLIENT_ID }}
+          audience: ${{ vars.BENCHMARK_EXECUTION_AUDIENCE }}
+          result-path: ${{ runner.temp }}/benchmark-public-${{ strategy.job-index }}/result.json
+      - name: Upload confirmed public measurements only
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: benchmark-result-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/benchmark-public-${{ strategy.job-index }}/result.json
+          if-no-files-found: error
+          retention-days: 7

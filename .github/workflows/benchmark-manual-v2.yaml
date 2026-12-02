@@ -1,0 +1,30 @@
+name: Benchmark manual v2
+on:
+  workflow_dispatch:
+    inputs:
+      target-commit:
+        description: Exact MagicOnion SHA with previously published artifacts.
+        required: true
+        type: string
+      configuration-commit:
+        description: Exact Actions configuration SHA.
+        required: true
+        type: string
+      configuration-paths:
+        description: JSON array of public configuration paths.
+        default: '["benchmark/configs/unary.json"]'
+        required: true
+        type: string
+permissions: {}
+jobs:
+  benchmark:
+    if: ${{ github.repository == 'Cysharp/Actions' && github.ref == 'refs/heads/main' && vars.BENCHMARK_V2_ENABLED == 'true' }}
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/benchmark-execute-v2.yaml
+    with:
+      target-commit: ${{ inputs.target-commit }}
+      configuration-commit: ${{ inputs.configuration-commit }}
+      configuration-paths: ${{ inputs.configuration-paths }}
+      job-key: manual
