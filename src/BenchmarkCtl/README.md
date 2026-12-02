@@ -36,7 +36,7 @@ Exit codes: 0 confirmed success/cancel acknowledgement; 130 interrupted/deadline
 - The caller must pin the reusable workflow to an approved SHA and grant contents:read/id-token:write. Include a unique caller job key; each expanded matrix index/config path contributes to request identity.
 - Only `result.json`, after successful completion, is uploaded for seven days. Receipt/token/request data stays in private runner temp and is never an artifact glob. Credential file is removed when the adapter exits; discarded runner storage is not a substitute for service cleanup.
 
-Initial distribution builds from the approved source SHA on the runner. A release binary download/update mechanism is not introduced. The manual workflow connects build/publication; the execution CLI does not publish artifacts. Legacy YAML matrices/progress comments are not yet translated. Existing h2c/repository-build limitations must be resolved before replacing all old benchmark cases.
+Initial distribution builds from the approved source SHA on the runner. A release binary download/update mechanism is not introduced. The manual workflow connects build/publication; the execution CLI does not publish artifacts. The manual workflow supports the mapped legacy suites through public configuration. See the compatibility table and remaining workload limits in [LEGACY-COMPATIBILITY.md](../../benchmark/LEGACY-COMPATIBILITY.md).
 
 ## Verification
 

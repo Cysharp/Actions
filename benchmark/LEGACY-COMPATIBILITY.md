@@ -1,6 +1,6 @@
 # Legacy benchmark compatibility (v2 trial)
 
-Source: MagicOnion `219e76a812c2842e23ba789672d030c4f5ae83dd`. Inventory: 22 YAML files, 126 execution matrix rows, one loader with six branches.
+Source: MagicOnion `68af158776480f282b00be359b3cdb3bb15cba8d`. Inventory: 22 YAML files, 126 execution matrix rows, one loader with six branches.
 
 This is an opt-in trial with a new baseline, not a drop-in replacement for ADE. Existing MagicOnion triggers and ADE workflows remain unchanged. No workflow has been dispatched by this change.
 
@@ -16,41 +16,41 @@ This is an opt-in trial with a new baseline, not a drop-in replacement for ADE. 
 | expire-min, reuse, reuse_runid, benchmarkName suffix | Not converted into RG names. Allocation/reuse/idle/delete deadlines belong to the service. |
 | dotnet-version 10.0 | Pinned .NET 10.0.15; new VM/image/runtime baseline. |
 | validate true | Legacy switch requires a Datadog API key in the workload. The managed guest leaves it disabled. The sender will validate its own Datadog configuration. Explicit baseline acknowledgement required. |
-| tags / Datadog | Managed v2 exports measured timestamps and configuration tags through the management service. The optional `target-branch` workflow input carries the target branch label (default `HEAD` for a detached SHA). The managed service uses the old Linux legend concatenation, for example `messagepack-h2c-linux70x1`. It matches all 24 approved trial configurations. Live dashboard parity remains to be checked. |
+| tags / Datadog | Managed v2 exports measured timestamps and configuration tags through the management service. The optional `target-branch` workflow input carries the target branch label (default `HEAD` for a detached SHA). The managed service uses the old Linux legend concatenation, for example `messagepack-h2c-linux70x1`. The protocol is preserved in the legend for each trial configuration. Live dashboard parity remains to be checked. |
 | server metrics | Updated workload and guest collect max/average CPU and memory for each round. Updated workloads also record approximately 10-second windows and the trailing partial window. |
-| h2 / h3 | Blocked before publication. TLS/QUIC guest support remains work. |
+| h2 / h3 | TLS on TCP 5000 for h2 and QUIC on UDP 5000 for h3. The client requires HTTP/3 for h3. Both use the benchmark application’s bundled TLS certificate on the private pair network. |
 | ServerStreaming / Broadcast | Blocked; no substitution with StreamingHub. |
 | UseNuGetClient / UseNuGetServer | Blocked; version 6.1.4 is not replaced by repository build. |
 | custom scripts / packages / options | Not executed or silently ignored. |
 
 ## Complete suite inventory
 
-A suite with any unsupported row is rejected as a whole. No partial schedule. Supported suites expand to 8 paths each, deduplicated into 24 configuration files. Individual row options and build arguments are in `legacy-inventory.json`.
+A suite with any unsupported row is rejected as a whole. No partial schedule. Supported suites expand to 8 paths each, deduplicated into 56 configuration files. Individual row options and build arguments are in `legacy-inventory.json`.
 
 | Source YAML | Matrix rows | Trial paths | Status |
 | --- | ---: | ---: | --- |
 | issue | 4 | 8 | Trial only; acknowledge baseline differences |
 | schedule | 6 branches | 0 | multi-branch loader requires exact target SHAs and all child conditions; no partial execution |
-| schedule_broadcast_memorypack | 6 | 0 | protocol h2, protocol h3, scenario Broadcast15Fps, scenario Broadcast30Fps, scenario Broadcast60Fps |
-| schedule_broadcast_messagepack | 6 | 0 | protocol h2, protocol h3, scenario Broadcast15Fps, scenario Broadcast30Fps, scenario Broadcast60Fps |
-| schedule_memorypack | 15 | 0 | protocol h2, protocol h3 |
-| schedule_messagepack | 15 | 0 | protocol h2, protocol h3 |
-| schedule_serverstreaming | 15 | 0 | protocol h2, protocol h3, scenario ServerStreaming |
+| schedule_broadcast_memorypack | 6 | 0 | scenario Broadcast15Fps, scenario Broadcast30Fps, scenario Broadcast60Fps |
+| schedule_broadcast_messagepack | 6 | 0 | scenario Broadcast15Fps, scenario Broadcast30Fps, scenario Broadcast60Fps |
+| schedule_memorypack | 15 | 0 | more than sixteen configurations |
+| schedule_messagepack | 15 | 0 | more than sixteen configurations |
+| schedule_serverstreaming | 15 | 0 | scenario ServerStreaming |
 | workflow_dispatch_broadcast | 9 | 0 | scenario Broadcast15Fps, scenario Broadcast30Fps, scenario Broadcast60Fps |
-| workflow_dispatch_memorypack_h2 | 4 | 0 | protocol h2 |
+| workflow_dispatch_memorypack_h2 | 4 | 8 | Trial only; acknowledge baseline differences |
 | workflow_dispatch_memorypack_h2c | 4 | 8 | Trial only; acknowledge baseline differences |
-| workflow_dispatch_memorypack_h3 | 4 | 0 | protocol h3 |
-| workflow_dispatch_messagepack_h2 | 4 | 0 | protocol h2 |
-| workflow_dispatch_messagepack_h2_nugetclient | 4 | 0 | NuGet/custom build, protocol h2 |
-| workflow_dispatch_messagepack_h2_nugetserver | 4 | 0 | NuGet/custom build, protocol h2 |
+| workflow_dispatch_memorypack_h3 | 4 | 8 | Trial only; acknowledge baseline differences |
+| workflow_dispatch_messagepack_h2 | 4 | 8 | Trial only; acknowledge baseline differences |
+| workflow_dispatch_messagepack_h2_nugetclient | 4 | 0 | NuGet/custom build |
+| workflow_dispatch_messagepack_h2_nugetserver | 4 | 0 | NuGet/custom build |
 | workflow_dispatch_messagepack_h2c | 4 | 8 | Trial only; acknowledge baseline differences |
 | workflow_dispatch_messagepack_h2c_eastus | 4 | 8 | Trial only; acknowledge baseline differences |
 | workflow_dispatch_messagepack_h2c_nugetclient | 4 | 0 | NuGet/custom build |
 | workflow_dispatch_messagepack_h2c_nugetserver | 4 | 0 | NuGet/custom build |
 | workflow_dispatch_messagepack_h2c_serverstreaming | 4 | 0 | scenario ServerStreaming |
-| workflow_dispatch_messagepack_h3 | 4 | 0 | protocol h3 |
-| workflow_dispatch_messagepack_h3_nugetclient | 4 | 0 | NuGet/custom build, protocol h3 |
-| workflow_dispatch_messagepack_h3_nugetserver | 4 | 0 | NuGet/custom build, protocol h3 |
+| workflow_dispatch_messagepack_h3 | 4 | 8 | Trial only; acknowledge baseline differences |
+| workflow_dispatch_messagepack_h3_nugetclient | 4 | 0 | NuGet/custom build |
+| workflow_dispatch_messagepack_h3_nugetserver | 4 | 0 | NuGet/custom build |
 
 ## Actions connection
 

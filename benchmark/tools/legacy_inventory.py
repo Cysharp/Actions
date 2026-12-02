@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DIFFERENCES = [
     'VM/OS and fixed .NET runtime form a new performance baseline.',
     'CI becomes two separate requests; server lifetime and execution order differ.',
-    'Legacy --validate true, Datadog tags and server metrics are not yet carried by the guest contract.',
+    'Managed result validation replaces the legacy guest Datadog key check. Dashboard parity requires live verification.',
     'ADE expiry/reuse names become service-managed leases and cleanup; no fixed RG is requested.',
 ]
 
@@ -57,7 +57,7 @@ def convert(config, job, base):
         reasons.append('custom endpoint')
     if any(client.get(key) != server.get(key) for key in ('--protocol', '--serialization', '--validate', '--tags')):
         reasons.append('client/server mismatch')
-    if client.get('--protocol') != 'h2c': reasons.append('protocol ' + client.get('--protocol', '?'))
+    if client.get('--protocol') not in ('h2c', 'h2', 'h3'): reasons.append('protocol ' + client.get('--protocol', '?'))
     if client_build or server_build: reasons.append('NuGet/custom build')
     scenario = client.get('-s')
     if scenario not in ('CI', 'Unary', 'StreamingHub'): reasons.append('scenario ' + str(scenario))
@@ -71,7 +71,7 @@ def convert(config, job, base):
         for name in (('unary', 'streaminghub') if scenario == 'CI' else (scenario.lower(),)):
             value = json.loads(json.dumps(base))
             value['environment']['region'] = config['benchmark-location']
-            value['benchmark'] = dict(scenario=name, serialization=client['--serialization'], protocol='h2c',
+            value['benchmark'] = dict(scenario=name, serialization=client['--serialization'], protocol=client['--protocol'],
                                      streams=int(client['--streams']), channels=int(client['--channels']),
                                      warmupSeconds=int(client.get('-w', 10)), measurementSeconds=int(client.get('-d', 10)),
                                      iterations=int(client['--rounds']))

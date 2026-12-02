@@ -50,7 +50,7 @@ def validate_request(request):
         if len(artifact["url"]) > 256 or url.scheme != "https" or not url.hostname or not url.hostname.endswith(".blob.core.windows.net") or url.port not in (None, 443) or url.username or url.password or url.query or url.fragment or url.path != "/benchmarks/" + artifact["sha256"] + ".tar.gz":
             raise ValueError("invalid artifact source")
         benchmark = launch["benchmark"]
-        if set(benchmark) != {"scenario", "serialization", "protocol", "streams", "channels", "warmupSeconds", "measurementSeconds", "iterations"} or benchmark["scenario"] not in ("unary", "streaminghub") or benchmark["serialization"] not in ("messagepack", "memorypack") or benchmark["protocol"] != "h2c":
+        if set(benchmark) != {"scenario", "serialization", "protocol", "streams", "channels", "warmupSeconds", "measurementSeconds", "iterations"} or benchmark["scenario"] not in ("unary", "streaminghub") or benchmark["serialization"] not in ("messagepack", "memorypack") or benchmark["protocol"] not in ("h2c", "h2", "h3"):
             raise ValueError("unsupported benchmark")
         for key, low, high in (("streams", 1, 256), ("channels", 1, 10000), ("warmupSeconds", 0, 300), ("measurementSeconds", 1, 600), ("iterations", 1, 5)):
             if type(benchmark[key]) is not int or not low <= benchmark[key] <= high:
@@ -307,8 +307,11 @@ class LinuxOperations:
         self.clean(None)
         benchmark = launch["benchmark"]
         arguments = [str(self.runtime_path), str(destination / ("PerformanceTest." + role.capitalize() + ".dll"))]
+        protocol = benchmark["protocol"]
+        scheme = "http" if protocol == "h2c" else "https"
+        endpoint = f"{scheme}://10.42.0.4:5000"
         if role == "server":
-            arguments += ["--protocol", "h2c", "--serialization", benchmark["serialization"]]
+            arguments += ["--protocol", protocol, "--serialization", benchmark["serialization"]]
         else:
             deadline = time.monotonic() + 60
             while True:
@@ -319,8 +322,8 @@ class LinuxOperations:
                     if time.monotonic() >= deadline:
                         raise TimeoutError("server unavailable")
                     time.sleep(0.2)
-            arguments += ["--scenario", benchmark["scenario"], "--url", "http://10.42.0.4:5000",
-                          "--protocol", "h2c", "--serialization", benchmark["serialization"],
+            arguments += ["--scenario", benchmark["scenario"], "--url", endpoint,
+                          "--protocol", protocol, "--serialization", benchmark["serialization"],
                           "--warmup", str(benchmark["warmupSeconds"]), "--duration", str(benchmark["measurementSeconds"]),
                           "--streams", str(benchmark["streams"]), "--channels", str(benchmark["channels"]),
                           "--rounds", str(benchmark["iterations"])]
@@ -412,6 +415,8 @@ class LinuxOperations:
                          "--property=RuntimeMaxSec=" + str(maximum_seconds),
                          "--setenv=DOTNET_ROLL_FORWARD=Disable", "--setenv=DOTNET_CLI_TELEMETRY_OPTOUT=1",
                          "--setenv=DOTNET_EnableDiagnostics=0",
+                         # .NET TLS resolves the per-user certificate store even for the bundled certificate.
+                         "--setenv=HOME=/run/benchmark-workload",
                          "--setenv=BENCHMARK_MEASUREMENT_ID=" + lease,
                          "--property=DynamicUser=yes", "--property=RuntimeDirectory=benchmark-workload",
                          "--property=RuntimeDirectoryMode=0700", "--property=RuntimeDirectoryPreserve=no",

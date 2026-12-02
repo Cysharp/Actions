@@ -63,7 +63,7 @@ def main():
             else:
                 raise RuntimeError("systemd startup timed out")
         environment = uuid.uuid4().hex
-        for iteration in range(2):
+        for iteration, protocol in enumerate(("h2c", "h2", "h3")):
             lease, run = uuid.uuid4().hex, uuid.uuid4().hex
             epoch = iteration * 2 + 1
             for action in (("validate", "bind", "execute", "clean") if iteration == 0 else ("bind", "execute", "clean")):
@@ -73,7 +73,7 @@ def main():
                                    role=role, action=action, runId=run, leaseId=lease, runtime=pin)
                     if action in ("bind", "execute"):
                         request["launch"] = dict(artifact=artifacts[role], maximumSeconds=60,
-                            benchmark=dict(scenario="unary", serialization="messagepack", protocol="h2c",
+                            benchmark=dict(scenario="unary", serialization="messagepack", protocol=protocol,
                                            streams=1, channels=1, warmupSeconds=1, measurementSeconds=(5 if iteration == 0 else 12), iterations=2))
                     encoded = base64.b64encode(json.dumps(request).encode()).decode()
                     raw = docker("exec", containers[role], "python3", "/opt/benchmark-guest/benchmark_guest.py", encoded)
@@ -95,7 +95,7 @@ def main():
                 if action == "execute":
                     rounds = reports["client"]["measurements"]
                     assert len(rounds) == 2 and all(
-                        row["server"]["samples"] >= 2 and row["server"]["maxMemoryMb"] > 0
+                        row["requestsPerSecond"] > 0 and row["server"]["samples"] >= 2 and row["server"]["maxMemoryMb"] > 0
                         and len(base64.b64decode(row["server"]["windows"])) == (18 if iteration == 0 else 28)
                         and row["server"]["elapsedSeconds"] >= (5 if iteration == 0 else 12) * .95
                         for row in rounds
@@ -106,7 +106,7 @@ def main():
                     save_result(root / ".work" / "results", result)
                     save_result(root / ".work" / "results", result)
                     print("result saved: " + run + ".json", flush=True)
-                print(f"run {iteration + 1}: {action} passed", flush=True)
+                print(f"{protocol}: {action} passed", flush=True)
     except BaseException:
         for container in created:
             try:

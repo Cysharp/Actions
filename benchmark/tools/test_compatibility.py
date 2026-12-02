@@ -36,6 +36,7 @@ class CompatibilityTests(unittest.TestCase):
                     self.assertEqual(int(old['--channels']), b['channels'])
                     self.assertEqual(int(old['--streams']), b['streams'])
                     self.assertEqual(old['--serialization'], b['serialization'])
+                    self.assertEqual(old['--protocol'], b['protocol'])
                     self.assertEqual(row['region'], config['environment']['region'])
                     self.assertEqual(row['timeoutMinutes'], config['execution']['maxRunMinutes'])
 
