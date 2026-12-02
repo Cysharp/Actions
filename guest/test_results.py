@@ -26,6 +26,16 @@ class ResultTests(unittest.TestCase):
                      REPORT.replace('1000.000', 'NaN'), REPORT.replace('1000.000', '-1'), REPORT.replace(': 0\n', ': 1\n')):
             with self.subTest(text=text), self.assertRaises(ValueError): parse_measurements(text, 1)
 
+    def test_server_samples_match_the_current_lease_and_round(self):
+        lease = "a" * 32
+        server = f"Server measurement: {lease} 5.010000 50 82.0000 69.0000 256.0000 225.0000\n"
+        rounds = parse_measurements(REPORT + server + REPORT.replace(": 0\n", ": 1\n"), 2, lease)
+        self.assertEqual(50, rounds[0]["server"]["samples"])
+        self.assertNotIn("server", rounds[1])
+        for invalid in (server + server, server.replace(lease, "b" * 32)):
+            with self.assertRaises(ValueError):
+                parse_measurements(REPORT + invalid, 1, lease)
+
     def test_failed_save_can_retry_without_changing_existing_result(self):
         with tempfile.TemporaryDirectory() as folder:
             directory = Path(folder)

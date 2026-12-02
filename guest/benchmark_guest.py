@@ -110,13 +110,13 @@ def execute(request, state, ops, save):
     report = {"schemaVersion": 1, "request": request, "facts": facts,
               "networkVerified": network, "sessionReady": ready, "clean": clean, "executionSucceeded": executed}
     if executed and request["role"] == "client":
-        report["measurements"] = ops.measurements(request["launch"]["benchmark"]["iterations"])
+        report["measurements"] = ops.measurements(request["launch"]["benchmark"]["iterations"], request["leaseId"])
     next_state["report"] = report
     save(next_state)
     return report
 
 
-def parse_measurements(text, iterations):
+def parse_measurements(text, iterations, lease=None):
     fields = {"Requests per Second": ("requestsPerSecond", "rps"), "Mean latency": ("meanLatencyMs", "ms"),
               "p99 latency": ("p99LatencyMs", "ms"), "Max CPU Usage": ("maxCpuPercent", "%"),
               "Max Memory Usage": ("maxMemoryMb", "MB")}
@@ -130,6 +130,15 @@ def parse_measurements(text, iterations):
             rounds.append(current)
         elif current is not None and ":" in line:
             label, value = line.split(":", 1)
+            if label == "Server measurement" and lease is not None:
+                match = re.fullmatch(r" ([0-9a-f]{32}) ([0-9]+\.[0-9]{6}) ([0-9]{1,6})((?: [0-9]+\.[0-9]{4}){4})", value)
+                if not match or match[1] != lease or "server" in current:
+                    raise ValueError("invalid server measurement")
+                elapsed, samples = float(match[2]), int(match[3])
+                cpu_max, cpu_avg, memory_max, memory_avg = map(float, match[4].split())
+                current["server"] = dict(elapsedSeconds=elapsed, samples=samples, maxCpuPercent=cpu_max,
+                                         avgCpuPercent=cpu_avg, maxMemoryMb=memory_max, avgMemoryMb=memory_avg)
+                continue
             if label.strip() not in fields:
                 continue
             key, unit = fields[label.strip()]
@@ -140,7 +149,7 @@ def parse_measurements(text, iterations):
             if not math.isfinite(number) or not 0 <= number <= 1e12:
                 raise ValueError("invalid metric")
             current[key] = number
-    if len(rounds) != iterations or not 1 <= iterations <= 5 or any(len(item) != len(fields) for item in rounds):
+    if len(rounds) != iterations or not 1 <= iterations <= 5 or any(not {key for key, _ in fields.values()} <= item.keys() for item in rounds):
         raise ValueError("incomplete results")
     return rounds
 
@@ -322,7 +331,7 @@ class LinuxOperations:
             raise TimeoutError("benchmark deadline")
         return group
 
-    def measurements(self, iterations):
+    def measurements(self, iterations, lease):
         descriptor = os.open(self.workspace / "result.txt", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
         with os.fdopen(descriptor, "rb") as source:
             if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
@@ -330,7 +339,7 @@ class LinuxOperations:
             data = source.read(65537)
         if len(data) > 65536:
             raise ValueError("result too large")
-        return parse_measurements(data.decode("utf-8"), iterations)
+        return parse_measurements(data.decode("utf-8"), iterations, lease)
 
     @staticmethod
     def command(*args, check=True):
@@ -393,6 +402,7 @@ class LinuxOperations:
                          "--property=RuntimeMaxSec=" + str(maximum_seconds),
                          "--setenv=DOTNET_ROLL_FORWARD=Disable", "--setenv=DOTNET_CLI_TELEMETRY_OPTOUT=1",
                          "--setenv=DOTNET_EnableDiagnostics=0",
+                         "--setenv=BENCHMARK_MEASUREMENT_ID=" + lease,
                          "--property=DynamicUser=yes", "--property=RuntimeDirectory=benchmark-workload",
                          "--property=RuntimeDirectoryMode=0700", "--property=RuntimeDirectoryPreserve=no",
                          "--property=WorkingDirectory=/run/benchmark-workload", "--property=NoNewPrivileges=yes",

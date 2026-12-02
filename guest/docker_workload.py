@@ -74,7 +74,7 @@ def main():
                     if action in ("bind", "execute"):
                         request["launch"] = dict(artifact=artifacts[role], maximumSeconds=60,
                             benchmark=dict(scenario="unary", serialization="messagepack", protocol="h2c",
-                                           streams=1, channels=1, warmupSeconds=1, measurementSeconds=12, iterations=1))
+                                           streams=1, channels=1, warmupSeconds=1, measurementSeconds=(5 if iteration == 0 else 12), iterations=2))
                     encoded = base64.b64encode(json.dumps(request).encode()).decode()
                     result = json.loads(docker("exec", containers[role], "python3", "/opt/benchmark-guest/benchmark_guest.py", encoded))
                     key = {"validate": "networkVerified", "bind": "sessionReady", "execute": "executionSucceeded", "clean": "clean"}[action]
@@ -87,6 +87,12 @@ def main():
                 with ThreadPoolExecutor(max_workers=2) as executor:
                     reports = dict(executor.map(invoke, artifacts))
                 if action == "execute":
+                    rounds = reports["client"]["measurements"]
+                    assert len(rounds) == 2 and all(
+                        row["server"]["samples"] >= 2 and row["server"]["maxMemoryMb"] > 0
+                        and row["server"]["elapsedSeconds"] >= (5 if iteration == 0 else 12) * .95
+                        for row in rounds
+                    ), rounds
                     result = dict(schemaVersion=1, runId=run, environmentId=environment, leaseId=lease,
                         targetCommit=manifest["targetCommit"], artifacts=dict(targetCommit=manifest["targetCommit"], **artifacts),
                         measurements=reports["client"]["measurements"])

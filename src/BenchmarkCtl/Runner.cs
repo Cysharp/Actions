@@ -116,7 +116,8 @@ internal sealed class Runner(ApiClient api, TimeSpan poll, TimeSpan heartbeat)
             meanLatencyMs = Number(x, "meanLatencyMs"),
             p99LatencyMs = Number(x, "p99LatencyMs"),
             maxCpuPercent = Number(x, "maxCpuPercent"),
-            maxMemoryMb = Number(x, "maxMemoryMb")
+            maxMemoryMb = Number(x, "maxMemoryMb"),
+            server = ServerMeasurement(x)
         }).ToArray();
         if (measurements.Length is < 1 or > 5) throw new ApiFault("InvalidResult");
         return JsonSerializer.SerializeToElement(new
@@ -127,6 +128,21 @@ internal sealed class Runner(ApiClient api, TimeSpan poll, TimeSpan heartbeat)
             digest = value.GetProperty("digest").GetString(),
             measurements
         }, Receipt.Json);
+    }
+    private static object? ServerMeasurement(JsonElement row)
+    {
+        if (!row.TryGetProperty("server", out var server) || server.ValueKind == JsonValueKind.Null) return null;
+        var elapsedSeconds = Number(server, "elapsedSeconds");
+        var samples = server.GetProperty("samples").GetInt32();
+        var maxCpuPercent = Number(server, "maxCpuPercent");
+        var avgCpuPercent = Number(server, "avgCpuPercent");
+        var maxMemoryMb = Number(server, "maxMemoryMb");
+        var avgMemoryMb = Number(server, "avgMemoryMb");
+        if (elapsedSeconds is <= 0 or > 1800 || samples is < 2 or > 20000
+            || maxCpuPercent > 1e6 || avgCpuPercent > maxCpuPercent
+            || maxMemoryMb > 1e9 || avgMemoryMb <= 0 || avgMemoryMb > maxMemoryMb)
+            throw new ApiFault("InvalidResult");
+        return new { elapsedSeconds, samples, maxCpuPercent, avgCpuPercent, maxMemoryMb, avgMemoryMb };
     }
     private static double Number(JsonElement value, string name)
     { var number = value.GetProperty(name).GetDouble(); return double.IsFinite(number) && number >= 0 && number <= 1e12 ? number : throw new ApiFault("InvalidResult"); }

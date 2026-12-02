@@ -15,8 +15,9 @@ This is an opt-in trial with a new baseline, not a drop-in replacement for ADE. 
 | timeout 10 min | maxRunMinutes 10 (service execution limit); workflow wait timeout remains separate. |
 | expire-min, reuse, reuse_runid, benchmarkName suffix | Not converted into RG names. Allocation/reuse/idle/delete deadlines belong to the service. |
 | dotnet-version 10.0 | Pinned .NET 10.0.15; new VM/image/runtime baseline. |
-| validate true | Not yet passed by the guest protocol. Explicit baseline acknowledgement required. |
-| tags / Datadog / server metrics | Captured in inventory; not emitted by v2. |
+| validate true | Legacy switch requires a Datadog API key in the workload. The managed guest leaves it disabled. The sender will validate its own Datadog configuration. Explicit baseline acknowledgement required. |
+| tags / Datadog | Captured in inventory; not yet emitted by v2. |
+| server metrics | Updated workload and guest collect max/average CPU and memory for each round. The old 10-second Datadog time series is pending. |
 | h2 / h3 | Blocked before publication. TLS/QUIC guest support remains work. |
 | ServerStreaming / Broadcast | Blocked; no substitution with StreamingHub. |
 | UseNuGetClient / UseNuGetServer | Blocked; version 6.1.4 is not replaced by repository build. |
