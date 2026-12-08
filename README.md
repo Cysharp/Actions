@@ -361,9 +361,9 @@ Then it validates Git ref syntax and NuGet version syntax and rejects versions o
 | `check-metas` | Fail or report when untracked Unity `.meta` files exist. | Inputs: `directory`, optional `exit-on-error`. Output: `meta-exists`. |
 | `checkout` | SHA-pinned wrapper around `actions/checkout`. | Mirrors most `actions/checkout` inputs while centralizing the pinned version. |
 | `download-artifact` | SHA-pinned wrapper around `actions/download-artifact`. | Supports `name`, `path`, `pattern`, `merge-multiple`, `github-token`, `repository`, `run-id`. |
-| `publish-nuget` | Download, validate and publish NuGet packages using OIDC in the caller's job. | Required: `artifact-name`, `user`, `version`. Linux X64/ARM64. Optional: `dotnet-version` (9.0.x), `include-symbols` (true), `skip-duplicate` (true). |
+| `publish-nuget` | Download, validate and publish NuGet packages using OIDC in the caller's job. | Required: `artifact-name`, `user`, `version`. Linux X64/ARM64. Optional: `dotnet-version` (10.0.x), `include-symbols` (true), `skip-duplicate` (true). |
 | `publish-crates` | Validate the crate version and publish using OIDC. | Required: `manifest-path`, `version`. Caller provides the release checkout, Cargo, jq and `id-token: write`. |
-| `setup-dotnet` | Install one or more .NET SDKs and configure CI-friendly environment variables. | Defaults to .NET `6.0.x` through `10.0.x`. Optional `dotnet-quality`, `skip-env`. |
+| `setup-dotnet` | Install one or more .NET SDKs and configure CI-friendly environment variables. | Defaults to .NET `8.0.x` through `11.0.x`. Optional `dotnet-quality`, `skip-env`. |
 | `unity-builder` | SHA-pinned wrapper around `game-ci/unity-builder`. | Inputs include `projectPath`, `unityVersion`, `targetPlatform`, `buildMethod`, `customParameters`, `versioning`. |
 | `upload-artifact` | SHA-pinned wrapper around `actions/upload-artifact`. | Default `if-no-files-found` is `error`, not `warn`. |
 
@@ -466,7 +466,7 @@ jobs:
           version: ${{ needs.validate-release.outputs.version }}
 ```
 
-Configure NuGet trusted publishing for the calling repository's release workflow. The composite installs the publishing SDK and the .NET 9 runtime required by the distributed CLI; no caller checkout is required. It downloads only the named artifact from the current run to an isolated directory. Put `.nupkg` and optional `.snupkg` files at the artifact root and retain the artifact long enough for retries (for example, seven days).
+Configure NuGet trusted publishing for the calling repository's release workflow. The composite installs the publishing SDK and the .NET 10 runtime required by the distributed CLI; no caller checkout is required. It downloads only the named artifact from the current run to an isolated directory. Put `.nupkg` and optional `.snupkg` files at the artifact root and retain the artifact long enough for retries (for example, seven days).
 
 Before authentication, the CLI requires at least one `.nupkg` and checks the nuspec version in every package, including symbols, using NuGet version equality without build metadata. When `version` is a stable version, a package may add a prerelease label to the same numeric version (for example `7.12.0-preview` in a `7.12.0` release); when `version` is a prerelease, the label must match. Missing, corrupt or mismatched packages fail the job. Symbols are optional, but invalid symbol packages must be removed during the build. `include-symbols: 'false'` disables symbol publication, including automatic sibling symbol upload. `skip-duplicate: 'true'` permits already published versions; it does not prove their contents match. The temporary NuGet API key is used within the composite and is not exposed as an output. Skip the entire caller job during dry runs so OIDC authentication is also skipped.
 
