@@ -14,7 +14,7 @@ inputs:
     description: SDK used for publishing. The CLI also requires the .NET 10 runtime.
     default: 10.0.x
   include-symbols:
-    description: Publish snupkg files when present.
+    description: Publish the snupkg that has the same file name as each nupkg, when present.
     default: "true"
   skip-duplicate:
     description: Skip already published versions; this does not verify identical package contents.
@@ -64,19 +64,19 @@ runs:
       id: login
       with:
         user: ${{ inputs.user }}
+    # .snupkg files are automatically pushed alongside their corresponding .nupkg unless --no-symbols is specified.
     - name: Push packages
       shell: bash
       run: |
-        shopt -s nullglob
-        packages=("$PACKAGE_DIRECTORY"/*.nupkg)
-        args=(--source https://api.nuget.org/v3/index.json --no-symbols)
+        args=(--source https://api.nuget.org/v3/index.json)
         if [[ "$SKIP_DUPLICATE" == true ]]; then
           args+=(--skip-duplicate)
         fi
-        if [[ "$INCLUDE_SYMBOLS" == true ]]; then
-          packages+=("$PACKAGE_DIRECTORY"/*.snupkg)
+        # dotnet nuget push also pushes the same-named .snupkg unless --no-symbols is set.
+        if [[ "$INCLUDE_SYMBOLS" == false ]]; then
+          args+=(--no-symbols)
         fi
-        for package in "${packages[@]}"; do
+        for package in "$PACKAGE_DIRECTORY"/*.nupkg; do
           if [[ "$DRY_RUN" == true ]]; then
             echo "(dry run) dotnet nuget push \"$package\" ${args[*]} --api-key \"***\""
           else

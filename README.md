@@ -469,8 +469,6 @@ jobs:
 
 Configure NuGet trusted publishing for the calling repository's release workflow. The composite installs the publishing SDK and the .NET 10 runtime required by the distributed CLI; no caller checkout is required. It downloads only the named artifact from the current run to an isolated directory. Put `.nupkg` and optional `.snupkg` files at the artifact root and retain the artifact long enough for retries (for example, seven days).
 
-Before authentication, the CLI requires at least one `.nupkg` and checks the nuspec version in every package, including symbols, using NuGet version equality without build metadata. When `version` is a stable version, a package may add a prerelease label to the same numeric version (for example `7.12.0-preview` in a `7.12.0` release); when `version` is a prerelease, the label must match. Missing, corrupt or mismatched packages fail the job. Symbols are optional, but invalid symbol packages must be removed during the build. `include-symbols: 'false'` disables symbol publication, including automatic sibling symbol upload. `skip-duplicate: 'true'` permits already published versions; it does not prove their contents match. The temporary NuGet API key is used within the composite and is not exposed as an output.
-
 `dry-run: 'true'` runs every step up to and including NuGet OIDC login, then prints each `dotnet nuget push` command with the API key replaced by `***` instead of running it. Use it to check the trusted publishing policy before a real release. Keep the job's permissions and environment the same in both modes so that the dry run checks the same policy. A dry run does not check package ID ownership or whether a version is already published; those errors appear only at push time.
 
 #### setup-dotnet
