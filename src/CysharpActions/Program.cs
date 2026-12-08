@@ -216,7 +216,7 @@ namespace CysharpActions
             var normalizedTag = command.Normalize(tag);
             if (requireValidation)
             {
-                await command.ValidateTagAsync(normalizedTag, environment.Repository, cancellationToken);
+                await command.ValidateTagAsync(tag, environment.Repository, cancellationToken);
             }
 
             GitHubActions.SetOutput("tag", tag);

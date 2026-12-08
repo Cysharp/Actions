@@ -54,7 +54,7 @@ Test and maintenance workflows prefixed with `_` are intentionally omitted here.
 | `benchmark-loader` | Authorize benchmark requests and generate a benchmark execution matrix from a loader config. | Inputs: `benchmark-name-prefix`, `benchmark-config-path`. Outputs: `is-benchmarkable`, `matrix`. |
 | `benchmark-execute` | Provision benchmark infrastructure, execute benchmark matrix entries, and update PR/issue progress comments. | Inputs include `benchmark-name`, `benchmark-config-path`, `branch`. Requires the `benchmark` environment and 1Password/Azure secrets. |
 | `benchmark-cleanup` | Clean benchmark environments on schedule or on demand. | Inputs: `state`, `try-redeploy`, `no-delete`. Scheduled hourly in this repo. |
-| `clean-packagejson-branch` | Delete a temporary branch created by release/update automation. | Only deletes non-default branches created by `github-actions[bot]`. Input: `branch`. |
+| `clean-packagejson-branch` | Delete a temporary branch created by release/update automation. | Deletes non-default branches whose tip commit was authored by `github-actions[bot]` or `cysharp-github-actions-bot[bot]`. Input: `branch`. |
 | `create-release` | Validate a tag, create a GitHub release and optionally upload release assets. | Inputs include `commit-id`, `tag`, `dry-run`, `release-upload`, `release-asset-path`, `download-run-id`. |
 | `dd-event-post` | Post an event to Datadog, typically for PR merge notifications. | Inputs include `title`, `text`, `event`, `additional-tags`, `alert-type`. |
 | `increment-version` | Increment a semantic version string and expose the computed version. | Inputs: `tag`, `type`, optional `prefix`, `suffix`, `ref`. Output: `version`. |

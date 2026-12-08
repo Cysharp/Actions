@@ -24,6 +24,11 @@ public class GitCommand
             GitHelper.SetGitUserEmailAsync(credentials, runProcess: this.runProcess, cancellationToken: cancellationToken));
     }
 
+    /// <summary>Deletes a non-default branch whose tip commit was authored by an approved release bot.</summary>
+    /// <param name="branch">The branch name.</param>
+    /// <param name="repositoryContext">The repository containing the branch.</param>
+    /// <param name="cancellationToken">Cancels the GitHub API calls.</param>
+    /// <returns>Whether the branch was deleted.</returns>
     public async Task<bool> DeleteBranchAsync(
         string branch,
         RepositoryContext repositoryContext,
@@ -40,7 +45,7 @@ public class GitCommand
             if (repo.DefaultBranch == branch)
                 throw new ActionCommandException($"Branch is default, you cannot delete this branch. branch: {branch}");
 
-            // Check if the branch is created by github-actions[bot]
+            // Check whether the branch exists before requesting its details.
             var branchesResult = await runProcess(new CommandSpec("gh", ["api", $"/repos/{repository}/branches"]), cancellationToken);
             var branches = JsonSerializer.Deserialize(branchesResult.Stdout, JsonSourceGenerationContext.Default.GitHubApiBranchesArray) ?? throw new ActionCommandException("gh api could not get branches info.");
             if (!branches.Any(x => x.Name == branch))
@@ -60,19 +65,16 @@ public class GitCommand
             var branchResult = await runProcess(new CommandSpec("gh", ["api", $"/repos/{repository}/branches/{branch}"]), cancellationToken);
             var branchDetail = JsonSerializer.Deserialize(branchResult.Stdout, JsonSourceGenerationContext.Default.GitHubApiBranch) ?? throw new ActionCommandException("gh api could not get branch info.");
 
-            GitHubActions.WriteLog($"Checking who created the branch.");
-
-            // Only delete branches created by github-actions[bot]
-            if (branchDetail.Commit.Author.Login != "github-actions[bot]")
+            var author = branchDetail.Commit.Author?.Login;
+            if (author is not ("github-actions[bot]" or "cysharp-github-actions-bot[bot]"))
             {
-                GitHubActions.WriteLog($"Branch is not created by github-actions[bot], you cannot delete this branch. branch: {branch}");
+                GitHubActions.WriteLog($"Skipping branch '{branch}' because its tip commit author '{author ?? "(unknown)"}' is outside the release bot allowlist.");
                 return false;
             }
         }
 
-        using (var _ = GitHubActions.StartGroup($"Deleteting branch. branch: {branch}"))
+        using (var _ = GitHubActions.StartGroup($"Deleting branch: {branch}"))
         {
-            GitHubActions.WriteLog($"Branch is created by github-actions[bot], deleting branch. branch: {branch}");
             await runProcess(new CommandSpec("gh", ["api", "-X", "DELETE", $"/repos/{repository}/git/refs/heads/{branch}"]), cancellationToken);
 
             GitHubActions.WriteLog($"Branch deleted.");
