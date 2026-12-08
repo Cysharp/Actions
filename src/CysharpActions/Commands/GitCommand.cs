@@ -68,7 +68,7 @@ public class GitCommand
             var author = branchDetail.Commit.Author?.Login;
             if (author is not ("github-actions[bot]" or "cysharp-github-actions-bot[bot]"))
             {
-                GitHubActions.WriteLog($"Skipping branch '{branch}' because its tip commit author is outside the release bot allowlist.");
+                GitHubActions.WriteLog($"Skipping branch '{branch}' because its tip commit author '{author ?? "(unknown)"}' is outside the release bot allowlist.");
                 return false;
             }
         }
