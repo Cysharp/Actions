@@ -19,6 +19,9 @@ inputs:
   skip-duplicate:
     description: Skip already published versions; this does not verify identical package contents.
     default: "true"
+  dry-run:
+    description: Authenticate with NuGet OIDC, then print the push commands instead of running them.
+    default: "false"
 runs:
   using: composite
   steps:
@@ -29,6 +32,7 @@ runs:
         [[ -n "$ARTIFACT_NAME" && -n "$NUGET_USER" && -n "$VERSION" ]]
         [[ "$INCLUDE_SYMBOLS" == true || "$INCLUDE_SYMBOLS" == false ]]
         [[ "$SKIP_DUPLICATE" == true || "$SKIP_DUPLICATE" == false ]]
+        [[ "$DRY_RUN" == true || "$DRY_RUN" == false ]]
         echo "path=$(mktemp -d "$RUNNER_TEMP/publish-nuget.XXXXXX")" >> "$GITHUB_OUTPUT"
       env:
         ARTIFACT_NAME: ${{ inputs.artifact-name }}
@@ -36,6 +40,7 @@ runs:
         VERSION: ${{ inputs.version }}
         INCLUDE_SYMBOLS: ${{ inputs.include-symbols }}
         SKIP_DUPLICATE: ${{ inputs.skip-duplicate }}
+        DRY_RUN: ${{ inputs.dry-run }}
     - uses: Cysharp/Actions/.github/actions/setup-dotnet@main
       with:
         dotnet-version: |
@@ -64,7 +69,7 @@ runs:
       run: |
         shopt -s nullglob
         packages=("$PACKAGE_DIRECTORY"/*.nupkg)
-        args=(--source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --no-symbols)
+        args=(--source https://api.nuget.org/v3/index.json --no-symbols)
         if [[ "$SKIP_DUPLICATE" == true ]]; then
           args+=(--skip-duplicate)
         fi
@@ -72,10 +77,15 @@ runs:
           packages+=("$PACKAGE_DIRECTORY"/*.snupkg)
         fi
         for package in "${packages[@]}"; do
-          dotnet nuget push "$package" "${args[@]}"
+          if [[ "$DRY_RUN" == true ]]; then
+            echo "(dry run) dotnet nuget push \"$package\" ${args[*]} --api-key \"***\""
+          else
+            dotnet nuget push "$package" "${args[@]}" --api-key "$NUGET_API_KEY"
+          fi
         done
       env:
         PACKAGE_DIRECTORY: ${{ steps.packages.outputs.path }}
         INCLUDE_SYMBOLS: ${{ inputs.include-symbols }}
         SKIP_DUPLICATE: ${{ inputs.skip-duplicate }}
+        DRY_RUN: ${{ inputs.dry-run }}
         NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
