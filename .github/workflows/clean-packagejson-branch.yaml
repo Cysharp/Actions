@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       branch:
-        description: "branch name to delete. Only delete branches that are created by github-actions[bot] and are not the default branch."
+        description: "Non-default branch to delete. The tip commit must be authored by github-actions[bot] or cysharp-github-actions-bot[bot]."
         required: true
         type: string
     outputs:
