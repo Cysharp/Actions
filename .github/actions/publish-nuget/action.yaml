@@ -11,8 +11,8 @@ inputs:
     description: Expected package version from validate-release.
     required: true
   dotnet-version:
-    description: SDK used for publishing. The CLI also requires the .NET 9 runtime.
-    default: 9.0.x
+    description: SDK used for publishing. The CLI also requires the .NET 10 runtime.
+    default: 10.0.x
   include-symbols:
     description: Publish snupkg files when present.
     default: "true"
@@ -39,7 +39,7 @@ runs:
     - uses: Cysharp/Actions/.github/actions/setup-dotnet@main
       with:
         dotnet-version: |
-          9.0.x
+          10.0.x
           ${{ inputs.dotnet-version }}
     - uses: Cysharp/Actions/.github/actions/download-artifact@main
       with:
