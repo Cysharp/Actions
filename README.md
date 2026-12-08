@@ -341,9 +341,9 @@ jobs:
     with:
       tag: ${{ inputs.tag }}
       allowed-branches: |
-        v2
-        v3
-        v4
+        v2.x
+        v3.x
+        master
 ```
 
 To allow new major version branches without a change to the list, use `v[0-9]+`. It matches `v2` and `v10`, but not `v4_test`. Do not use `v*` or `v[0-9]*`. In a filter pattern, `*` is a wildcard and does not repeat `[0-9]`, so both patterns also match branches such as `v4_test`.
