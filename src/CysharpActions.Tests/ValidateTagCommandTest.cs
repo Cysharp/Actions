@@ -62,6 +62,45 @@ public class ValidateTagCommandTest
         var normalized = command.Normalize(tag);
         await command.ValidateTagAsync(normalized, Repository, TestContext.Current.CancellationToken);
     }
+
+    [Theory]
+    [InlineData("4.1.0", "v4.0.0")]
+    [InlineData("v4.1.0", "4.0.0")]
+    [InlineData("4.0.0", "v4.0.0")]
+    [InlineData("4.1.0-rc.1", "v4.0.0")]
+    [InlineData("4.1.0-beta10", "v4.1.0-beta9")]
+    public async Task ValidateTagAcceptsEqualOrNewerVersionsWithOptionalPrefix(string tag, string latestTag)
+    {
+        var command = new ValidateTagCommand(new LatestRelease(latestTag));
+
+        await command.ValidateTagAsync(tag, Repository, TestContext.Current.CancellationToken);
+    }
+
+    [Theory]
+    [InlineData("3.1.13", "v4.0.0")]
+    [InlineData("v3.1.13", "4.0.0")]
+    [InlineData("4.0.0-rc.1", "v4.0.0")]
+    [InlineData("v", "4.0.0")]
+    public async Task ValidateTagRejectsInvalidOrOlderVersionsWithOptionalPrefix(string tag, string latestTag)
+    {
+        var command = new ValidateTagCommand(new LatestRelease(latestTag));
+
+        await Assert.ThrowsAsync<ActionCommandException>(() => command.ValidateTagAsync(tag, Repository, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task ValidateTagSkipsVersionOrderingForMagicOnion()
+    {
+        var command = new ValidateTagCommand(new LatestRelease("v8.0.0"));
+
+        await command.ValidateTagAsync("v7.12.1", new RepositoryContext("Cysharp/MagicOnion"), TestContext.Current.CancellationToken);
+    }
+
+    private sealed class LatestRelease(string tag) : IGitHubReleaseExe
+    {
+        public Task<GitHubRelease[]> GetGitHubReleaseAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult<GitHubRelease[]>([new GitHubRelease { TagName = tag, IsLatest = true }]);
+    }
 }
 
 public class GitHubReleaseExeDummy() : IGitHubReleaseExe

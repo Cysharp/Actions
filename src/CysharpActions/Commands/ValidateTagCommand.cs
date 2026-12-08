@@ -1,4 +1,4 @@
-﻿using Cysharp.Diagnostics;
+using Cysharp.Diagnostics;
 using CysharpActions.Contexts;
 using CysharpActions.Utils;
 using System.Text.Json;
@@ -45,17 +45,19 @@ public class ValidateTagCommand(IGitHubReleaseExe gitHubRelaeseExe)
     public string Normalize(string tag) => tag.StartsWith('v') ? tag[1..] : tag;
 
     /// <summary>
-    /// Validate input tag. If the input tag is older than the latest release tag, it will return false. Otherwise, it will return true.
+    /// Validates that the input tag is at least as recent as the latest release tag. Both tags may start with 'v'.
     /// </summary>
-    /// <param name="tag"></param>
-    /// <returns></returns>
+    /// <param name="tag">The input version tag.</param>
+    /// <param name="repository">The repository being released.</param>
+    /// <param name="cancellationToken">Cancels the release lookup.</param>
     public async Task ValidateTagAsync(
         string tag,
         RepositoryContext repository,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrEmpty(tag))
-            throw new ActionCommandException($"Tag is invalid, emptry string is not allowed.");
+        tag = Normalize(tag ?? string.Empty);
+        if (tag.Length == 0)
+            throw new ActionCommandException("Tag is invalid, empty string is not allowed.");
 
         // tmporary skip validation on MagicOnion. There are no implementation for validation on each Major Version.
         if (repository.Repository == "Cysharp/MagicOnion")
@@ -72,6 +74,8 @@ public class ValidateTagCommand(IGitHubReleaseExe gitHubRelaeseExe)
             // no release tag
             if (string.IsNullOrEmpty(releaseTag))
                 return;
+
+            releaseTag = Normalize(releaseTag);
             // input tag is same or newer than latest tag
             if (releaseTag == tag)
                 return;
