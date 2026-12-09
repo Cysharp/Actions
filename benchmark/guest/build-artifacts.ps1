@@ -26,12 +26,6 @@ $after = (& git -C $sourcePath rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0 -or $after -ne $commit) { throw 'Source commit changed during build.' }
 $changes = & git -C $sourcePath status --porcelain --untracked-files=normal
 if ($LASTEXITCODE -ne 0 -or $changes) { throw 'Source changed during build.' }
-& python (Join-Path $PSScriptRoot 'artifact_manifest.py') $commit $outputPath $outputPath
+$cli = Join-Path $PSScriptRoot '../../src/BenchmarkCtl/BenchmarkCtl.csproj'
+& dotnet run --project $cli -c Release --no-launch-profile -- pack --source $outputPath --work $outputPath --runtime-file (Join-Path $PSScriptRoot 'runtime.json') --target-commit $commit --build-variant $BuildVariant
 if ($LASTEXITCODE -ne 0) { throw 'Artifact packaging failed.' }
-if ($BuildVariant -ne 'repository') {
-    $metadataFile = Join-Path $outputPath 'build-metadata.json'
-    $metadata = Get-Content -LiteralPath $metadataFile -Raw | ConvertFrom-Json -AsHashtable
-    $metadata['buildVariant'] = $BuildVariant
-    $metadata | ConvertTo-Json -Compress | Set-Content -LiteralPath $metadataFile -Encoding utf8NoBOM
-}
-Write-Output "Packaged commit $commit. Upload in a separate trusted publisher job."

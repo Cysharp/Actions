@@ -9,7 +9,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Guest test container startup failed.' }
     $state = & docker exec $containerName timeout 30s systemctl is-system-running --wait
     if ($state -notin @('running', 'degraded')) { throw "Guest test systemd did not finish starting: $state" }
-    & docker exec -w /opt/benchmark-guest $containerName python3 -m unittest -v test_benchmark_guest test_workload test_artifact_manifest test_results
+    & docker exec -w /opt/benchmark-guest $containerName python3 -m unittest -v test_benchmark_guest test_workload test_results
     if ($LASTEXITCODE -ne 0) { throw 'Guest protocol tests failed.' }
     & docker exec -w /opt/benchmark-guest $containerName python3 test_systemd_guest.py -v
     if ($LASTEXITCODE -ne 0) { throw 'Guest systemd tests failed.' }

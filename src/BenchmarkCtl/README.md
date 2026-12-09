@@ -1,6 +1,6 @@
 # BenchmarkCtl
 
-Independent .NET 10 execution client. It has no Azure deployment permissions and does not reference the Actions utility CLI. The service runs the VM workload and owns environment cleanup/reuse.
+Independent .NET 10 CLI for packaging artifacts, publishing them and requesting benchmark runs. The service runs the VM workload and owns environment cleanup and reuse.
 
 ## Local commands
 
@@ -11,7 +11,7 @@ dotnet run --project src/BenchmarkCtl -c Release --no-build -- run --request req
 # Cancel: replace run with cancel, retaining the same request, endpoint and receipt.
 ```
 
-`--allow-local` allows HTTP only for a loopback host and adds local simulation headers. Production accepts HTTPS, rejects redirects and never follows an endpoint returned by the API. The CLI reads an externally refreshed token file on every request; it does not require GitHub variables or a specific identity provider.
+`--allow-local` allows HTTP only for a loopback host and adds local simulation headers. Production accepts HTTPS and rejects redirects. For execution, the CLI reads an externally refreshed token file on every request.
 
 Request JSON has `configuration`, `configSource: {commit,path}`, `target: {repository,commit}` and `source: {repository,workflowRunId,runAttempt,jobKey}`. Configuration data follows [the public configuration contract](../../contracts/benchmark/README.md). Target repository is MagicOnion; source is MagicOnion or Actions. Both commits must be full lower-case SHAs. Config paths are under `benchmark/configs/`. The CLI rejects duplicate/unknown object properties; catalog combinations, numerical limits and authorization remain service checks.
 
@@ -23,11 +23,15 @@ Results are checked against run, target commit and configuration digest. Only fi
 
 Heartbeat starts immediately after submission and runs every 45 seconds, including provisioning and result collection. The default overall deadline is 110 minutes, retained across resume. HTTP calls are bounded and retried at most three times. SIGINT/SIGTERM and failures attempt cancellation for up to 5 seconds with an independent token. A lost submit reply is recovered by replaying the original request before cancel. Hard kills, lost runner storage and lost credentials can prevent cancellation; service heartbeat/absolute deadlines remain responsible for reclamation. A cancel acknowledgement is not confirmation that cloud resources have been deleted.
 
-Exit codes: 0 confirmed success/cancel acknowledgement; 130 interrupted/deadline; 1 rejected/failure. stdout is bounded JSON; stderr has phase changes and fixed error codes, never tokens or raw service exception text.
+For run and cancel, exit code 0 means confirmed success or cancel acknowledgement, 130 means interruption or deadline, and 1 means rejection or failure. Stdout is bounded JSON. Stderr reports phase changes and fixed error codes.
+
+## Artifact packaging and publication
+
+`pack` takes server and client publish directories, an explicit runtime pin and the complete source SHA. It writes normalized archives, their SHA-256 manifest and build metadata. `publish` validates the manifest, selected variant and both archive digests before requesting credentials. The publisher job exchanges GitHub OIDC in memory. Local verification supplies a simulation token with `--token-file`. See [build and publication commands](../../benchmark/guest/README.md#build-and-publish-artifacts).
 
 ## GitHub wiring
 
-- `.github/actions/benchmark-run` builds the independent CLI from the approved control checkout, refreshes the GitHub OIDC → Entra token every two minutes, and supervises the process. Only the adapter reads GitHub variables. Source checkout/config data never executes with the credential.
+- `.github/actions/benchmark-run` builds the independent CLI from the approved control checkout, refreshes the execution token every two minutes, and supervises the process. The separate publisher CLI command obtains its own Entra token from the protected publication job.
 - `.github/workflows/benchmark-execute-v2.yaml` is a reusable workflow with a bounded configuration matrix. `.github/workflows/benchmark-manual-v2.yaml` lets Actions select a MagicOnion commit and independent config commit. The manual workflow builds and publishes the selected commit/runtime in separate jobs before execution. Direct callers of the execution reusable workflow must supply previously published artifacts. See [build/publication setup](../../benchmark/guest/README.md#v2-workflow-connection-and-names).
 - Both paths are opt-in (`BENCHMARK_V2_ENABLED=true`) and main-only; PR/pull_request_target runs are excluded. Existing ADE workflows and MagicOnion callers are unchanged.
 - Configure the protected `benchmark-execution` environment in each caller repository, including approved branches/reviewers and the proper execution federation subject. Reusable workflows inherit the caller's repository context. No publisher role or infrastructure permission is requested here.
@@ -37,7 +41,7 @@ Exit codes: 0 confirmed success/cancel acknowledgement; 130 interrupted/deadline
 - The caller must pin the reusable workflow to an approved SHA and grant contents:read/id-token:write. Include a unique caller job key; each expanded matrix index/config path contributes to request identity.
 - Only `result.json`, after successful completion, is uploaded for seven days. Receipt/token/request data stays in private runner temp and is never an artifact glob. Credential file is removed when the adapter exits; discarded runner storage is not a substitute for service cleanup.
 
-Initial distribution builds from the approved source SHA on the runner. A release binary download/update mechanism is not introduced. The manual workflow connects build/publication; the execution CLI does not publish artifacts. The manual workflow supports the mapped legacy suites through public configuration. See the compatibility table and remaining workload limits in [LEGACY-COMPATIBILITY.md](../../benchmark/LEGACY-COMPATIBILITY.md).
+Initial distribution builds from the approved source SHA on the runner. The manual workflow supports the mapped legacy suites through public configuration. See the compatibility table and remaining workload limits in [LEGACY-COMPATIBILITY.md](../../benchmark/LEGACY-COMPATIBILITY.md).
 
 ## Verification
 

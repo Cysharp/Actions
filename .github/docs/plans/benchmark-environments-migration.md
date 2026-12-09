@@ -14,6 +14,7 @@
 - managed実行ではVMプロセスと結果保存をサービスが監督する。CLIはRunning→Collectingを待ち、保存済み結果を取得する。旧設計のRunnerからVMへ接続する方式は採用しない。
 - 公開側だけで実行可能なHTTP fake試験とOIDC adapter試験を追加。要求応答/開始/完了の応答喪失、準備中取消、結果未保存/不一致、proof維持、別requestの再開拒否を確認。
 - 旧設定196件は、固定SHAの `benchmark/legacy-inventory.json` から必要な設定を復元する方式に集約した。個別ファイルと同じ設定ID・内容を維持し、計画・発行・実行で共通の読み取り処理を使う。
+- 成果物の梱包・発行はBenchmarkCtlの `pack` / `publish` に移した。比較版・manifest・SHA-256・発行API契約を維持し、発行ジョブでEntraトークンを取得する。VMのゲストヘルパーのC#化は別作業。
 - 次: 既存のloader/matrix・実行許可/進捗表示との互換、全既存測定条件の対応表。実GitHub/Azure認証・実VMとのE2E、本番切替は未実施。
 
 利用・検証方法は[BenchmarkCtl](../../../src/BenchmarkCtl/README.md)と[実行API契約](../../../contracts/benchmark/execution-api.md)を参照。

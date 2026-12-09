@@ -21,7 +21,8 @@ if (-not $SkipPublish) {
         & dotnet publish (Join-Path $MagicOnionDirectory "perf/BenchmarkApp/PerformanceTest.$role") -c Release -r linux-x64 --self-contained false "-p:RuntimeFrameworkVersion=$($pin.version)" -p:UseAppHost=false -o (Join-Path $publishPath $role.ToLowerInvariant())
         if ($LASTEXITCODE -ne 0) { throw "Benchmark $role publish failed." }
     }
-    & python (Join-Path $PSScriptRoot 'artifact_manifest.py') $commit $publishPath
+    $cli = Join-Path $PSScriptRoot '../../src/BenchmarkCtl/BenchmarkCtl.csproj'
+    & dotnet run --project $cli -c Release --no-launch-profile -- pack --source $publishPath --work $workPath --runtime-file (Join-Path $PSScriptRoot 'runtime.json') --target-commit $commit
     if ($LASTEXITCODE -ne 0) { throw 'Artifact manifest creation failed.' }
 }
 & python (Join-Path $PSScriptRoot 'docker_workload.py')

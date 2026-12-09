@@ -1,14 +1,11 @@
-"""Trusted workflow adapter. Build output is data; never import or execute it."""
-import importlib.util
+"""Plan the package identity from trusted workflow inputs."""
 import json
 import os
 from pathlib import Path
 import re
 import sys
-from upload_artifacts import publish
 
 GUEST_ROOT = Path(__file__).resolve().parent
-ROOT = GUEST_ROOT.parents[1]
 PROFILE = json.loads((GUEST_ROOT / 'profile.json').read_text())['id']
 sys.path.insert(0, str(GUEST_ROOT.parent / 'tools'))
 from configuration import ConfigurationSource
@@ -50,32 +47,13 @@ def selection(env):
 def plan(env):
     return selection(env)[0]
 
-def upload(env, token=None, allow_local=False):
-    name, variant = selection(env)
-    # Import credentials code from the trusted control checkout, never the package directory.
-    if token is None:
-        spec = importlib.util.spec_from_file_location('trusted_credentials', ROOT / '.github/actions/benchmark-run/github_adapter.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        token = module.credential(env)
-    runtime = json.loads((GUEST_ROOT / 'runtime.json').read_text())
-    result = publish(Path(env['BENCHMARK_PACKAGE']), env['BENCHMARK_TARGET_COMMIT'], PROFILE,
-                     env['BENCHMARK_ENDPOINT'], token, runtime, allow_local, expected_variant=variant)
-    if result.get('commit') != env['BENCHMARK_TARGET_COMMIT'] or (result.get('buildVariant') or 'repository') != variant:
-        raise ValueError('publication acknowledgement mismatch')
-    return name
-
 if __name__ == '__main__':
     try:
-        command = sys.argv[1]
-        if command not in ('plan', 'publish'):
-            raise ValueError('invalid command')
-        if command == 'plan':
-            name, variant = selection(os.environ)
-            with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as stream:
-                stream.write('package-name=' + name + '\nbuild-variant=' + variant + '\n')
-        else:
-            print('Published ' + upload(os.environ))
+        if sys.argv[1:] not in ([], ['plan']):
+            raise ValueError('unsupported planning command')
+        name, variant = selection(os.environ)
+        with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as stream:
+            stream.write('package-name=' + name + '\nbuild-variant=' + variant + '\nruntime-id=' + PROFILE + '\n')
     except (ValueError, OSError, KeyError, TypeError):
-        print('Benchmark publication failed. Check configuration, package and publisher access.', file=sys.stderr)
+        print('Benchmark publication planning failed. Check the pinned configuration and revisions.', file=sys.stderr)
         raise SystemExit(1)

@@ -55,23 +55,21 @@ Build in a clean, trusted MagicOnion checkout with no publisher credential or fe
 ./benchmark/guest/build-artifacts.ps1 -MagicOnionDirectory C:/github/cysharp/MagicOnion -OutputDirectory ./benchmark/guest/.work/publisher-build
 ```
 
-The output directory must be new. The script checks the source commit before and after publishing, pins the runtime, and creates deterministic server/client archives plus a manifest. Do not grant upload credentials to a job that runs untrusted PR code or MSBuild targets. The token check is a guard, not a sandbox: use separate build and publisher jobs/machines and restrict the publisher workflow/ref/environment.
+The output directory must be new. The script checks the source commit before and after building and pins the runtime. BenchmarkCtl `pack` creates deterministic server/client archives and records their digests. Keep the build job free of publisher credentials and restrict the publisher workflow and environment.
 
-In a separate trusted publisher job, obtain a short-lived `Benchmark.Publish` token through the configured identity federation and set `BENCHMARK_PUBLISH_TOKEN` without logging it. Run only the trusted uploader; do not execute the uploaded source or binaries:
+In the protected publisher job, BenchmarkCtl exchanges GitHub OIDC for a short-lived Entra token and publishes the verified package. For a local test, pass the simulation token in a private file:
 
 ```powershell
-python benchmark/guest/upload_artifacts.py --work ./benchmark/guest/.work/publisher-build --expected-commit <verified-source-commit> --runtime-id <approved-runtime-id> --endpoint https://<publisher-api>
+dotnet run --project src/BenchmarkCtl -c Release -- publish --work ./benchmark/guest/.work/publisher-build --target-commit <verified-source-commit> --runtime-file benchmark/guest/runtime.json --runtime-id aspnetcore-10-0-15-linux-x64-v1 --endpoint http://localhost:5088/local-api/publisher --allow-local --token-file <private-token-file>
 ```
 
 No private repository checkout or PAT is required. The endpoint receives archive bytes and digest/runtime metadata; it chooses storage URLs itself. Each archive is limited to 64 MiB by this API. Redirects are rejected. Transport errors and 5xx responses retry the same content; conflicts and authorization failures stop. Source commit and runtime pin must match the separately verified build inputs. A signed token identifies the publisher, not the truth of arbitrary commit metadata.
 
-For local testing only, use `--endpoint http://localhost:5088/local-api/publisher --allow-local` with the local publisher token and matching runtime pin. The build and upload scripts never deploy Azure resources. Production federation, storage access, delivery and retention configuration remain separate setup steps.
-
-Tests: `python -m unittest discover -s guest -p test_upload_artifacts.py` and `python -m unittest discover -s guest -p test_artifact_manifest.py`.
+See [BenchmarkCtl verification](../../src/BenchmarkCtl/README.md#verification) for local packaging and publication tests.
 
 ## v2 workflow connection and names
 
-`benchmark-manual-v2.yaml` calls `benchmark-publish-v2.yaml`, then starts `benchmark-execute-v2.yaml` only after publication succeeds. Initial build/publication is restricted to manual dispatch on Actions main; automatic MagicOnion scheduling remains on the existing path. One Server/Client pair is built per commit/runtime, even for multiple measurement configurations. All selected configs must use the approved profile and repository builds; incompatible selections fail before build and again before publication.
+`benchmark-manual-v2.yaml` and the gated MagicOnion schedule call `benchmark-publish-v2.yaml` before starting execution. One Server/Client pair is built per commit, runtime and build variant. The planner checks that all selected configurations for a publication share the approved profile and build variant.
 
 Both jobs run on standard GitHub-hosted Ubuntu runners. The build job has `contents: read`. The publication job uses the protected `benchmark-publisher` environment for manual runs or `benchmark-scheduled-publisher` for scheduled MagicOnion runs. It checks out approved control code and configuration data, downloads the package from the same workflow run, checks commit, runtime and digests, and exchanges GitHub OIDC for a dedicated publisher token in memory. The benchmark executable runs on the measurement VMs. The execution job uses its separate identity and environment.
 
@@ -83,7 +81,7 @@ GitHub transfer artifact names are `<profile>-<full-target-commit>-<run-id>-<att
 
 Only `artifact-manifest.json`, `build-metadata.json` and cache archives transfer between jobs, retained on GitHub for one day. Azure retention is separate. Rerun the whole workflow after a failure: retrying only publication in a newer workflow attempt will not select an older attempt's package. The uploader itself retries ambiguous transfers using the same bytes. Rebuilding different bytes for an existing publication can produce a conflict, which requires investigation rather than automatic replacement.
 
-Validation: `python -m unittest discover -s guest -p test_publication_workflow.py`. This covers configuration constraints, identity-derived artifact names and package→uploader content checks without Azure. The manifest is data, not build attestation; protected workflows and isolated runners remain part of the trust boundary.
+Validation with `python -m unittest discover -s benchmark/guest -p test_publication_workflow.py` covers configuration selection and artifact names. BenchmarkCtl tests cover the archive and publication contract. Protected workflows and separate runners establish trust in the build.
 
 
 Artifact display names are separate from runtime IDs and Blob names. Packaging writes `build-metadata.json` with the build date (`yyyy-MM-dd`, Asia/Tokyo); upload forwards this optional date to the authenticated publication API. The service derives `magiconion-net10-20261202-219e76a` from that date, the runtime major version and the first seven commit characters. The management table shows `.NET 10.0.15` separately. The complete commit and archive digests remain authoritative; seven-character SHAs are display-only.
