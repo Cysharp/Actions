@@ -7,6 +7,7 @@ import re
 import shlex
 import subprocess
 import yaml
+from configuration import legacy_configurations
 
 ROOT = Path(__file__).resolve().parents[2]
 DIFFERENCES = [
@@ -73,29 +74,10 @@ def convert(config, job, base):
     if client.get('--validate') != 'true': reasons.append('validation option')
     if config.get('apt-tools', '') not in ('', 'libmsquic'): reasons.append('custom packages')
     if client.get('--serialization') not in ('messagepack', 'memorypack'): reasons.append('serialization')
-    result = []
-    if not reasons:
-        for name in (('unary', 'streaminghub') if scenario == 'CI' else (scenario.lower(),)):
-            value = json.loads(json.dumps(base))
-            value['environment']['region'] = config['benchmark-location']
-            value['build'] = {role: build[role] for role in ('server', 'client')}
-            value['benchmark'] = dict(scenario=name, serialization=client['--serialization'], protocol=client['--protocol'],
-                                     streams=int(client['--streams']), channels=int(client['--channels']),
-                                     warmupSeconds=int(client.get('-w', 10)), measurementSeconds=int(client.get('-d', 10)),
-                                     iterations=int(client['--rounds']))
-            value['execution']['maxRunMinutes'] = config['benchmark-timeout-min']
-            b = value['benchmark']
-            if not (1 <= b['streams'] <= 256 and 1 <= b['channels'] <= 10000 and b['streams'] * b['channels'] <= 10000
-                    and 0 <= b['warmupSeconds'] <= 300 and 10 <= b['measurementSeconds'] <= 600 and 1 <= b['iterations'] <= 5
-                    and 5 <= value['execution']['maxRunMinutes'] <= 30
-                    and b['iterations'] * (b['warmupSeconds'] + b['measurementSeconds']) + 300 <= value['execution']['maxRunMinutes'] * 60):
-                raise ValueError('measurement outside v2 bounds')
-            identity = hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()[:16]
-            value['name'] = 'magiconion-legacy-trial-' + identity
-            result.append(('benchmark/configs/legacy/' + identity + '.json', value))
-    return dict(client=client, server=server, clientBuild=client_build, serverBuild=server_build,
-                region=config['benchmark-location'], expiryMinutes=config['benchmark-expire-min'],
-                timeoutMinutes=config['benchmark-timeout-min'], reasons=reasons), result
+    row = dict(client=client, server=server, clientBuild=client_build, serverBuild=server_build,
+               region=config['benchmark-location'], expiryMinutes=config['benchmark-expire-min'],
+               timeoutMinutes=config['benchmark-timeout-min'], reasons=reasons)
+    return row, [] if reasons else list(legacy_configurations(base, row).items())
 
 
 def inventory(source):
@@ -105,7 +87,7 @@ def inventory(source):
     contracts = {path: hashlib.sha256((source / path).read_bytes().replace(b'\r\n', b'\n')).hexdigest() for path in (
         'perf/BenchmarkApp/PerformanceTest.Client/Program.cs', '.github/scripts/benchmark-client-run.sh',
         '.github/scripts/benchmark-server-run.sh', '.github/scripts/benchmark-server-stop.sh')}
-    base = json.loads((ROOT / 'benchmark/configs/unary.json').read_text())
+    base = json.loads((ROOT / 'benchmark/legacy-inventory.json').read_text())['configurationBase']
     entries, suites, generated = {}, {}, {}
     for file in sorted((source / 'perf/BenchmarkApp/configs').glob('*.yaml')):
         config = yaml.safe_load(file.read_text(encoding='utf-8-sig'))
@@ -130,7 +112,8 @@ def inventory(source):
         if 'branches' in entry:
             suites[key] = dict(paths=[], blocked=['multi-branch loader requires exact target SHAs and all child conditions; no partial execution'])
     revision = subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip()
-    return dict(sourceCommit=revision, sourceContracts=contracts, differences=DIFFERENCES, entries=entries, suites=suites), generated
+    return dict(sourceCommit=revision, sourceContracts=contracts, differences=DIFFERENCES,
+                entries=entries, suites=suites, configurationBase=base), generated
 
 
 if __name__ == '__main__':
@@ -140,13 +123,9 @@ if __name__ == '__main__':
     args = parser.parse_args()
     report, configs = inventory(args.source)
     report_path = ROOT / 'benchmark/legacy-inventory.json'
-    outputs = {str(report_path.relative_to(ROOT)): report, **configs}
-    for name, value in outputs.items():
-        path = ROOT / name
-        text = json.dumps(value, ensure_ascii=False, indent=2) + '\n'
-        if args.write:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding='utf-8')
-        elif not path.exists() or path.read_text(encoding='utf-8') != text:
-            raise SystemExit('Inventory drift: ' + name)
+    text = json.dumps(report, ensure_ascii=False, indent=2) + '\n'
+    if args.write:
+        report_path.write_text(text, encoding='utf-8')
+    elif report_path.read_text(encoding='utf-8') != text:
+        raise SystemExit('Inventory drift: ' + str(report_path.relative_to(ROOT)))
     print(f'{len(report["entries"])} legacy files; {sum(len(e.get("rows", [])) for e in report["entries"].values())} matrix rows; {len(configs)} trial configurations. No cloud access.')

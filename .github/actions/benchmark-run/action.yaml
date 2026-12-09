@@ -5,7 +5,7 @@ inputs:
     description: Checkout directory containing approved public configuration data.
     required: true
   configuration-path:
-    description: Path under benchmark/configs in the configuration checkout.
+    description: Path under benchmark/configs, including reviewed legacy configuration paths.
     required: true
   configuration-commit:
     description: Exact configuration commit SHA.

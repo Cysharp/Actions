@@ -7,7 +7,8 @@ import re
 import subprocess
 import sys
 
-from suite_plan import unique, validate_paths
+from configuration import ConfigurationSource
+from suite_plan import validate_paths
 
 
 GUEST_ROOT = Path(__file__).resolve().parents[1] / 'guest'
@@ -19,10 +20,8 @@ from publication_workflow import build_variant
 def resolve_schedule(root, source, target_commit):
     if not re.fullmatch('[a-f0-9]{40}', target_commit):
         raise ValueError('Exact MagicOnion commit required.')
-    inventory = (root / 'benchmark/legacy-inventory.json').resolve()
-    if not inventory.is_relative_to(root.resolve()) or inventory.stat().st_size > 1024 * 1024:
-        raise ValueError('Invalid schedule inventory.')
-    report = json.loads(inventory.read_text(encoding='utf-8'), object_pairs_hook=unique)
+    configurations = ConfigurationSource(root)
+    report = configurations.inventory
     entries = report['entries']
     loader = entries['schedule']
 
@@ -47,11 +46,11 @@ def resolve_schedule(root, source, target_commit):
         if suite['blocked'] or any(row['reasons'] for row in rows):
             raise ValueError('A schedule branch contains unsupported conditions.')
         expected = list(dict.fromkeys(path for row in rows for path in row['paths']))
-        paths = validate_paths(root, suite['paths'], 256)
+        paths = validate_paths(configurations, suite['paths'], 256)
         if paths != expected or any(not row['paths'] for row in rows):
             raise ValueError('A schedule branch does not cover every reviewed condition.')
         for path in paths:
-            config = json.loads((root / path).read_text(encoding='utf-8'), object_pairs_hook=unique)
+            config = configurations.read(path)
             if config['environment']['runtime'] != PROFILE:
                 raise ValueError('Unexpected runtime profile.')
             variant = build_variant(config['build'])

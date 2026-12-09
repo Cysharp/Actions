@@ -6,6 +6,7 @@ import tempfile
 import unittest
 import yaml
 import legacy_inventory as legacy
+from configuration import ConfigurationSource
 from suite_plan import resolve
 from schedule_plan import resolve_schedule
 
@@ -34,11 +35,12 @@ class CompatibilityTests(unittest.TestCase):
 
     def test_generated_conditions_preserve_ci_dimensions_and_timing(self):
         report = json.loads((ROOT / 'benchmark/legacy-inventory.json').read_text())
+        configurations = ConfigurationSource(ROOT)
         for name, suite in report['suites'].items():
             if suite['blocked']: continue
             for row in report['entries'][name]['rows']:
                 for path in row['paths']:
-                    config = json.loads((ROOT / path).read_text())
+                    config = configurations.read(path)
                     b, old = config['benchmark'], row['client']
                     self.assertEqual((int(old.get('-w', 10)), int(old.get('-d', 10)), int(old['--rounds'])),
                                      (b['warmupSeconds'], b['measurementSeconds'], b['iterations']))
@@ -51,6 +53,23 @@ class CompatibilityTests(unittest.TestCase):
                         self.assertEqual(expected, config['build'][role])
                     self.assertEqual(row['region'], config['environment']['region'])
                     self.assertEqual(row['timeoutMinutes'], config['execution']['maxRunMinutes'])
+
+    def test_legacy_path_rejects_inventory_drift(self):
+        report = json.loads((ROOT / 'benchmark/legacy-inventory.json').read_text())
+        path = next(paths[0] for suite in report['suites'].values() if (paths := suite['paths']))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'benchmark').mkdir()
+            for entry in report['entries'].values():
+                for row in entry.get('rows', []):
+                    if path in row['paths']:
+                        row['client']['-w'] = '11'
+            (root / 'benchmark/legacy-inventory.json').write_text(json.dumps(report))
+            override = root / path
+            override.parent.mkdir(parents=True)
+            override.write_text('{}')
+            with self.assertRaisesRegex(ValueError, 'reviewed ID'):
+                ConfigurationSource(root).read(path)
 
     def test_placeholder_missing_and_shell_extension_fail_closed(self):
         with self.assertRaises(ValueError): legacy.arguments('--run-args "{{ unknown }}" --build-args ""', {})

@@ -54,7 +54,9 @@ A suite with any unsupported row is rejected as a whole. Nineteen suites fit the
 
 ## Actions connection
 
-Use `benchmark-manual-v2.yaml` on Actions main with the existing `BENCHMARK_V2_ENABLED` gate. Set exact target/configuration commits and choose a supported `legacy-suite` with at most 16 configurations. Set `accept-baseline-change=true` after reviewing the differences above. An empty suite retains the explicit configuration-paths mode. Selecting a suite replaces configuration-paths. Commit generated configurations in the chosen public configuration revision.
+Use `benchmark-manual-v2.yaml` on Actions main with the existing `BENCHMARK_V2_ENABLED` gate. Set exact target/configuration commits and choose a supported `legacy-suite` with at most 16 configurations. Set `accept-baseline-change=true` after reviewing the differences above. An empty suite retains the explicit configuration-paths mode. Selecting a suite replaces configuration-paths.
+
+The planner, publisher, and execution adapter resolve `benchmark/configs/legacy/<id>.json` from the reviewed inventory and its `configurationBase` in the pinned Actions configuration commit. These paths identify generated configurations and keep their existing IDs and digests. Editing a standalone preset does not change the legacy base. The benchmark build uses its own target commit. Pin a control revision that supports inventory-backed configurations when selecting this format.
 
 The plan job has contents:read only. Trusted, SHA-pinned control code checks both github.actor and github.triggering_actor through the existing benchmark-runnable action before build/publish/execute. The configured publisher/execution environments and OIDC gates remain in place.
 
@@ -75,6 +77,6 @@ python -m unittest discover -s benchmark/tools -p test_compatibility.py
 seiton .github/workflows/benchmark-manual-v2.yaml
 ```
 
-`legacy_inventory.py --write` refreshes reviewed snapshots/configs locally. Without --write, drift fails. The CLI parity check invokes the old parser and compares all 126 expanded rows and all six loader entries; it does not run legacy scripts. Review generated changes before selecting them in v2.
+`legacy_inventory.py --write` refreshes the reviewed inventory locally. Without `--write`, drift fails. The CLI parity check invokes the old parser and compares all 126 expanded rows and all six loader entries. Review inventory changes before selecting them in v2.
 
 Azure/OIDC/real job transfer and actual VM performance equivalence are not established by local simulation. Production catalog approval is still required for every environment selection.

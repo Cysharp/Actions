@@ -12,6 +12,9 @@ import time
 import urllib.parse
 import urllib.request
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'benchmark/tools'))
+from configuration import ConfigurationSource
+
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
@@ -50,20 +53,7 @@ def request(env):
         if not re.fullmatch('[a-f0-9]{40}', env[key]):
             raise ValueError('commits must be fixed SHAs')
     path = env['BENCHMARK_CONFIG_PATH']
-    if not re.fullmatch(r'benchmark/configs/[A-Za-z0-9_/-]+\.json', path) or '..' in path:
-        raise ValueError('invalid configuration path')
-    root = Path(env['BENCHMARK_CONFIG_ROOT']).resolve()
-    file = (root / path).resolve()
-    if not file.is_relative_to(root) or not 0 < file.stat().st_size <= 16384:
-        raise ValueError('invalid configuration file')
-    def unique(pairs):
-        value = {}
-        for key, item in pairs:
-            if key in value:
-                raise ValueError('duplicate configuration property')
-            value[key] = item
-        return value
-    config = json.loads(file.read_text(encoding='utf-8'), object_pairs_hook=unique)
+    config = ConfigurationSource(env['BENCHMARK_CONFIG_ROOT']).read(path)
     repository = env['GITHUB_REPOSITORY']
     if repository not in ('Cysharp/MagicOnion', 'Cysharp/Actions') or not env['GITHUB_RUN_ID'].isdigit():
         raise ValueError('unapproved request source')

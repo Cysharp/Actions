@@ -10,14 +10,8 @@ from upload_artifacts import publish
 GUEST_ROOT = Path(__file__).resolve().parent
 ROOT = GUEST_ROOT.parents[1]
 PROFILE = json.loads((GUEST_ROOT / 'profile.json').read_text())['id']
-
-def unique(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError('duplicate property')
-        result[key] = value
-    return result
+sys.path.insert(0, str(GUEST_ROOT.parent / 'tools'))
+from configuration import ConfigurationSource
 
 def build_variant(build):
     repository = {'source': 'repository'}
@@ -37,17 +31,13 @@ def selection(env):
         if not re.fullmatch('[1-9][0-9]{0,19}', env[key]):
             raise ValueError('invalid workflow identity')
     paths = json.loads(env['BENCHMARK_CONFIG_PATHS'])
-    if not isinstance(paths, list) or not 1 <= len(paths) <= 16 or len(set(paths)) != len(paths):
+    if (not isinstance(paths, list) or not 1 <= len(paths) <= 16
+            or any(not isinstance(path, str) for path in paths) or len(set(paths)) != len(paths)):
         raise ValueError('one to sixteen unique configurations required')
-    root = Path(env['BENCHMARK_CONFIG_ROOT']).resolve()
+    configurations = ConfigurationSource(env['BENCHMARK_CONFIG_ROOT'])
     variants = set()
     for path in paths:
-        if not isinstance(path, str) or not re.fullmatch(r'benchmark/configs/[A-Za-z0-9_/-]+\.json', path) or '..' in path:
-            raise ValueError('invalid config path')
-        file = (root / path).resolve()
-        if not file.is_relative_to(root) or not 0 < file.stat().st_size <= 16384:
-            raise ValueError('invalid config file')
-        config = json.loads(file.read_text(encoding='utf-8'), object_pairs_hook=unique)
+        config = configurations.read(path)
         if config['environment']['runtime'] != PROFILE:
             raise ValueError('unsupported runtime profile')
         variants.add(build_variant(config['build']))

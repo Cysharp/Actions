@@ -4365,5 +4365,41 @@
         "multi-branch loader requires exact target SHAs and all child conditions; no partial execution"
       ]
     }
+  },
+  "configurationBase": {
+    "schemaVersion": 1,
+    "name": "magiconion-unary-standard",
+    "environment": {
+      "region": "japaneast",
+      "server": {
+        "vmSize": "Standard_F4as_v7"
+      },
+      "client": {
+        "vmSize": "Standard_F8as_v7"
+      },
+      "image": "ubuntu-24.04-x64-bench-v1",
+      "runtime": "aspnetcore-10-0-15-linux-x64-v1"
+    },
+    "build": {
+      "server": {
+        "source": "repository"
+      },
+      "client": {
+        "source": "repository"
+      }
+    },
+    "benchmark": {
+      "scenario": "unary",
+      "serialization": "messagepack",
+      "protocol": "h2c",
+      "streams": 70,
+      "channels": 1,
+      "warmupSeconds": 30,
+      "measurementSeconds": 60,
+      "iterations": 3
+    },
+    "execution": {
+      "maxRunMinutes": 30
+    }
   }
 }

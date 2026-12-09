@@ -5,41 +5,30 @@ from pathlib import Path
 import re
 import sys
 
-
-def unique(pairs):
-    value = {}
-    for key, item in pairs:
-        if key in value: raise ValueError('duplicate property')
-        value[key] = item
-    return value
+from configuration import ConfigurationSource
 
 
 def resolve(root, suite, explicit, accept_changes):
+    source = ConfigurationSource(root)
     if suite:
         if not re.fullmatch('[a-z0-9_]{1,80}', suite): raise ValueError('Invalid legacy suite name.')
-        file = (root / 'benchmark/legacy-inventory.json').resolve()
-        if not file.is_relative_to(root.resolve()) or file.stat().st_size > 1024 * 1024:
-            raise ValueError('Invalid suite inventory.')
-        inventory = json.loads(file.read_text(encoding='utf-8'), object_pairs_hook=unique)
-        entry = inventory['suites'][suite]
+        entry = source.inventory['suites'][suite]
         if entry['blocked']: raise ValueError('This legacy suite has unsupported conditions; inspect the compatibility report. No jobs were omitted.')
         if not accept_changes: raise ValueError('Explicit acknowledgement of the new baseline is required.')
         paths = entry['paths']
     else:
         paths = json.loads(explicit)
-    return validate_paths(root, paths, 16)
+    return validate_paths(source, paths, 16)
 
 
-def validate_paths(root, paths, limit):
+def validate_paths(source, paths, limit):
     if not isinstance(paths, list) or not 1 <= len(paths) <= limit:
         raise ValueError(f'One to {limit} configurations required.')
-    if any(not isinstance(path, str) or not re.fullmatch(r'benchmark/configs/[A-Za-z0-9_/-]+\.json', path) or '..' in path for path in paths):
+    if any(not isinstance(path, str) for path in paths):
         raise ValueError('Invalid configuration path.')
     if len(set(paths)) != len(paths): raise ValueError('Duplicate configuration path.')
     for path in paths:
-        file = (root / path).resolve()
-        if not file.is_relative_to(root.resolve()) or not 0 < file.stat().st_size <= 16384:
-            raise ValueError('Invalid configuration file.')
+        source.read(path)
     return paths
 
 
