@@ -28,6 +28,10 @@ public class CreateReleaseCommandTest
         var path = Path.Combine(dir, file);
         var localTagCreated = false;
         var remoteTagCreated = false;
+
+        // Checkout does not persist credentials. Configure the authenticated origin before this test pushes its own tag,
+        // instead of depending on another live test having configured it earlier in the same checkout.
+        await GitHelper.SetGitUserEmailAsync(environment.GitHubCredentials, cancellationToken: TestContext.Current.CancellationToken);
         try
         {
             await $"git tag {tag}";

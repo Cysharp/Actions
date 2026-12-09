@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       branch:
-        description: "branch name to delete. Only delete branches that are created by github-actions[bot] and are not the default branch."
+        description: "Non-default branch to delete. The tip commit must be authored by github-actions[bot] or cysharp-github-actions-bot[bot]."
         required: true
         type: string
     outputs:
@@ -24,7 +24,7 @@ jobs:
       - uses: Cysharp/Actions/.github/actions/checkout@main
       - uses: Cysharp/Actions/.github/actions/setup-dotnet@main
         with:
-          dotnet-version: 9.0.x
+          dotnet-version: 10.0.x
       - name: Set Cysharp/Actions binary path
         id: actions-caller
         run: |

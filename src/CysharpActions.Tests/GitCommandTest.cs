@@ -9,6 +9,47 @@ namespace CysharpActions.Tests;
 public class GitCommandTest
 {
     [Theory]
+    [InlineData("github-actions[bot]", true)]
+    [InlineData("cysharp-github-actions-bot[bot]", true)]
+    [InlineData("other-github-actions[bot]", false)]
+    [InlineData("maintainer", false)]
+    [InlineData(null, false)]
+    public async Task DeleteBranchAsyncOnlyDeletesBranchesWithAnAllowedTipAuthor(string? author, bool shouldDelete)
+    {
+        const string repository = "owner/repository";
+        const string branch = "test-release/1.2.3";
+        const string deleteEndpoint = $"/repos/{repository}/git/refs/heads/{branch}";
+        var authorJson = author is null ? "null" : $$"""{"login":"{{author}}"}""";
+        var deleteCalls = 0;
+        var command = new GitCommand(runProcess: (spec, _) =>
+        {
+            Assert.Equal("gh", spec.FileName);
+            var endpoint = spec.Arguments[^1];
+            if (endpoint == deleteEndpoint)
+            {
+                Assert.Equal(new[] { "api", "-X", "DELETE", deleteEndpoint }, spec.Arguments.ToArray());
+                deleteCalls++;
+                return Task.FromResult(new ProcessResult("", ""));
+            }
+
+            Assert.Equal(new[] { "api", endpoint }, spec.Arguments.ToArray());
+            var response = endpoint switch
+            {
+                $"/repos/{repository}" => """{"default_branch":"main"}""",
+                $"/repos/{repository}/branches" => $$"""[{"name":"{{branch}}"}]""",
+                $"/repos/{repository}/branches/{branch}" => $$"""{"commit":{"author":{{authorJson}} } }""",
+                _ => throw new InvalidOperationException($"Unexpected endpoint: {endpoint}"),
+            };
+            return Task.FromResult(new ProcessResult(response, ""));
+        });
+
+        var deleted = await command.DeleteBranchAsync(branch, new RepositoryContext(repository), TestContext.Current.CancellationToken);
+
+        Assert.Equal(shouldDelete, deleted);
+        Assert.Equal(shouldDelete ? 1 : 0, deleteCalls);
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task CommitAsyncCommitsOnlyExplicitPathsTest(bool dryRun)
