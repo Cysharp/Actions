@@ -31,7 +31,7 @@ Exit codes: 0 confirmed success/cancel acknowledgement; 130 interrupted/deadline
 - `.github/workflows/benchmark-execute-v2.yaml` is a reusable workflow with a bounded configuration matrix. `.github/workflows/benchmark-manual-v2.yaml` lets Actions select a MagicOnion commit and independent config commit. The manual workflow builds and publishes the selected commit/runtime in separate jobs before execution. Direct callers of the execution reusable workflow must supply previously published artifacts. See [build/publication setup](../../guest/README.md#v2-workflow-connection-and-names).
 - Both paths are opt-in (`BENCHMARK_V2_ENABLED=true`) and main-only; PR/pull_request_target runs are excluded. Existing ADE workflows and MagicOnion callers are unchanged.
 - Configure the protected `benchmark-execution` environment in each caller repository, including approved branches/reviewers and the proper execution federation subject. Reusable workflows inherit the caller's repository context. No publisher role or infrastructure permission is requested here.
-- Use a clean/ephemeral Linux runner labelled `benchmark-control`, with an approved fixed egress IP. Do not run untrusted PR code on this runner. Preinstall Python 3 and the supported GitHub runner version.
+- The execution job uses the standard GitHub-hosted `ubuntu-24.04` runner. Its protected `benchmark-execution` job exchanges GitHub OIDC for an Entra access token scoped to the execution API.
 - Environment variables: `BENCHMARK_CONTROL_SHA` (approved full SHA containing v2 code), `BENCHMARK_EXECUTION_ENDPOINT`, `BENCHMARK_TENANT_ID`, `BENCHMARK_EXECUTION_CLIENT_ID`, `BENCHMARK_EXECUTION_AUDIENCE`. Control SHA is separate from the user-selected configuration SHA; config checkout is read as JSON only.
 - The caller must pin the reusable workflow to an approved SHA and grant contents:read/id-token:write. Include a unique caller job key; each expanded matrix index/config path contributes to request identity.
 - Only `result.json`, after successful completion, is uploaded for seven days. Receipt/token/request data stays in private runner temp and is never an artifact glob. Credential file is removed when the adapter exits; discarded runner storage is not a substitute for service cleanup.
@@ -46,4 +46,4 @@ python .github/actions/benchmark-run/test_github_adapter.py
 seiton --include-actions .github/actions/benchmark-run/action.yaml .github/workflows/benchmark-execute-v2.yaml .github/workflows/benchmark-manual-v2.yaml
 ```
 
-The tests use a public-contract fake HTTP service, so this repository can build/test without infrastructure source access. Real GitHub OIDC, fixed-egress access and Azure-backed execution still require separate deployment/integration approval.
+The tests use a public-contract fake HTTP service, so this repository can build/test without infrastructure source access. Real GitHub OIDC and Azure-backed execution still require separate deployment/integration approval.

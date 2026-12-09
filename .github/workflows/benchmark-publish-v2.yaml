@@ -92,7 +92,7 @@ jobs:
   publish:
     needs: build
     environment: ${{ github.repository == 'Cysharp/MagicOnion' && 'benchmark-scheduled-publisher' || 'benchmark-publisher' }}
-    runs-on: [self-hosted, benchmark-control]
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read

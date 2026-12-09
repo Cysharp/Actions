@@ -10,7 +10,7 @@
 
 - `src/BenchmarkCtl`と単体試験を追加。要求前のproof/キー保存、状態/接続準備待ち、heartbeat、開始、結果照会/公開projection保存、完了、取消/同一receipt再開を実装。
 - GitHub adapterはOIDC交換と更新、独立CLIの監督だけを担当。構成のcheckoutと制御コードの承認SHAを分離し、対象MagicOnionコードは実行しない。
-- reusable/manual v2 workflowを追加。main/保護environment/明示有効化/固定egress runnerを前提とし、既存経路は切り替えない。手動workflowはbuild/publication完了後に実行へ進む。execution reusable単独の呼出しは発行済み成果物が必要。
+- reusable/manual v2 workflowは、main・保護Environment・明示有効化を前提とする。発行と実行は標準のGitHub-hosted `ubuntu-24.04` で動き、別々のOIDC資格を使う。手動workflowは発行完了後に実行へ進む。execution reusable単独の呼出しは発行済み成果物が必要。既存ADEの切替と実OIDC接続は未実施。
 - managed実行ではVMプロセスと結果保存をサービスが監督する。CLIはRunning→Collectingを待ち、保存済み結果を取得する。旧設計のRunnerからVMへ接続する方式は採用しない。
 - 公開側だけで実行可能なHTTP fake試験とOIDC adapter試験を追加。要求応答/開始/完了の応答喪失、準備中取消、結果未保存/不一致、proof維持、別requestの再開拒否を確認。
 - 次: 既存のloader/matrix・実行許可/進捗表示との互換、全既存測定条件の対応表。実GitHub/Azure認証・実VMとのE2E、本番切替は未実施。
@@ -19,7 +19,7 @@
 
 ## build/upload接続（2026-12-02）
 
-前工程は `159e8c4` にコミット済み。この工程は未コミット。手動起動をbuild→publish→executeへ接続した。ビルドはOIDCなしのGitHub-hosted runner、発行は保護environment・専用Identityの固定egress runnerで分離する。最大16個の構成を検査し、同一commit/runtimeのビルドを共有する。設定/manifest/対象commit/runtime/digest不一致は拒否し、発行が失敗したら実行しない。
+手動起動をbuild→publish→executeへ接続した。ビルドと発行は別のGitHub-hostedジョブで実行し、発行だけに発行用EnvironmentのOIDCを付与する。最大16個の構成を検査し、同一commit/runtimeのビルドを共有する。設定/manifest/対象commit/runtime/digest不一致は拒否し、発行が失敗したら実行しない。
 
 固定runtime構成IDは `magiconion-net10-20261202-v1`。日付は構成版の定義日であり毎日更新しない。成果物の識別にはcommitとdigestを用い、GitHubの受渡し名にはprofile/commit/run/attemptを含める。旧sample IDは新しい構成へ移行し、旧発行記録の内容は変更しない。公開/管理側のfixtureと正規化digestを同期した。
 
