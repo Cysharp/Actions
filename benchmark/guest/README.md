@@ -17,7 +17,7 @@ From the repository root:
 ```powershell
 python -m unittest discover -s guest -p test_benchmark_guest.py -v
 python -m unittest discover -s guest -p test_workload.py -v
-./guest/verify-docker.ps1
+./benchmark/guest/verify-docker.ps1
 ```
 
 Docker Desktop must use Linux containers and cgroup v2. The last command runs protocol tests and real-systemd inspection, preparation, process cleanup and reuse tests.
@@ -25,18 +25,18 @@ Docker Desktop must use Linux containers and cgroup v2. The last command runs pr
 To publish and execute the existing MagicOnion benchmark pair:
 
 ```powershell
-./guest/verify-workload.ps1 -MagicOnionDirectory C:/github/cysharp/MagicOnion
+./benchmark/guest/verify-workload.ps1 -MagicOnionDirectory C:/github/cysharp/MagicOnion
 # Reuse the published files on subsequent runs:
-./guest/verify-workload.ps1 -MagicOnionDirectory C:/github/cysharp/MagicOnion -SkipPublish
+./benchmark/guest/verify-workload.ps1 -MagicOnionDirectory C:/github/cysharp/MagicOnion -SkipPublish
 ```
 
 The workload script downloads and checks the pinned runtime, publishes server/client with that runtime version, packages their output, and seeds an image-local archive cache. It runs two short unary workloads on the same container pair with cleanup between leases. Containers use private IPv4 addresses on an internal Docker network. This tests real RPC execution, not throughput. It does not upload artifacts or verify live Blob downloads. No Datadog credentials or external result-upload step are supplied.
 
-Both scripts require a development Docker engine: systemd containers use `--privileged`, a private cgroup namespace, and tmpfs, without host directories, host cgroup mounts, or the Docker socket. Run only trusted source and artifacts. Finally blocks attempt container/network removal, including partially failed startup; Docker daemon failure can still prevent removal and is reported. Images and ignored `guest/.work` publish/cache files remain for subsequent runs. The CPU/kernel/NIC reflect Docker's host and are not a cloud performance baseline. Cloud permissions, VM agents and real network throughput require separate verification.
+Both scripts require a development Docker engine: systemd containers use `--privileged`, a private cgroup namespace, and tmpfs, without host directories, host cgroup mounts, or the Docker socket. Run only trusted source and artifacts. Finally blocks attempt container/network removal, including partially failed startup; Docker daemon failure can still prevent removal and is reported. Images and ignored `benchmark/guest/.work` publish/cache files remain for subsequent runs. The CPU/kernel/NIC reflect Docker's host and are not a cloud performance baseline. Cloud permissions, VM agents and real network throughput require separate verification.
 
 ## Local artifact manifest
 
-A normal workload verification requires a clean, trusted MagicOnion checkout. It records HEAD, publishes into a fresh ignored build directory, and writes `guest/.work/artifact-manifest.json` only after packaging both roles. The manifest has schemaVersion=1, targetCommit, runtime, server and client. Each role contains the public test URL and SHA-256 of its archive. Timestamps and owner metadata in archives are normalized, so packaging unchanged file bytes and executable modes gives stable digests. This does not claim reproducible compilation.
+A normal workload verification requires a clean, trusted MagicOnion checkout. It records HEAD, publishes into a fresh ignored build directory, and writes `benchmark/guest/.work/artifact-manifest.json` only after packaging both roles. The manifest has schemaVersion=1, targetCommit, runtime, server and client. Each role contains the public test URL and SHA-256 of its archive. Timestamps and owner metadata in archives are normalized, so packaging unchanged file bytes and executable modes gives stable digests. This does not claim reproducible compilation.
 
 `-SkipPublish` uses the existing manifest and validates both cached archives and the current runtime pin before creating any container. Old caches from runs before manifest support require one normal publish. The manifest is local evidence, not a signature or proof of a trusted build. Authentication of a production publisher and actual Blob uploads remain separate work. The test URLs are placeholders backed by image-local caches. Fresh build directories remain under ignored `.work` for inspection.
 
@@ -44,7 +44,7 @@ A normal workload verification requires a clean, trusted MagicOnion checkout. It
 
 The client uses its existing `--report` option in the private session runtime directory. After successful exit, the helper reads at most 64 KiB from a regular file without following symlinks. It accepts exactly the requested rounds (1–5) and extracts only requestsPerSecond, meanLatencyMs, p99LatencyMs, maxCpuPercent and maxMemoryMb. These are client metrics. Missing, duplicate, malformed, negative and nonfinite values fail the guest operation. Raw report metadata and logs are not returned as results. This adapter depends on the existing MagicOnion report labels; format changes fail closed.
 
-The Docker workload check saves the measurements with run/environment/lease IDs, target commit and both artifact references under `guest/.work/results/<runId>.json` before cleanup. A duplicate save must match the existing bytes; it cannot replace a different result. The files remain after containers are removed. This short smoke test is not a performance baseline. A save error fails the harness and triggers container cleanup; scheduled save retries are tested in the management service. Cloud uploads and Datadog export are not connected.
+The Docker workload check saves the measurements with run/environment/lease IDs, target commit and both artifact references under `benchmark/guest/.work/results/<runId>.json` before cleanup. A duplicate save must match the existing bytes; it cannot replace a different result. The files remain after containers are removed. This short smoke test is not a performance baseline. A save error fails the harness and triggers container cleanup; scheduled save retries are tested in the management service. Cloud uploads and Datadog export are not connected.
 
 
 ## Build and publish artifacts
@@ -52,7 +52,7 @@ The Docker workload check saves the measurements with run/environment/lease IDs,
 Build in a clean, trusted MagicOnion checkout with no publisher credential or federation permission:
 
 ```powershell
-./guest/build-artifacts.ps1 -MagicOnionDirectory C:/github/cysharp/MagicOnion -OutputDirectory ./guest/.work/publisher-build
+./benchmark/guest/build-artifacts.ps1 -MagicOnionDirectory C:/github/cysharp/MagicOnion -OutputDirectory ./benchmark/guest/.work/publisher-build
 ```
 
 The output directory must be new. The script checks the source commit before and after publishing, pins the runtime, and creates deterministic server/client archives plus a manifest. Do not grant upload credentials to a job that runs untrusted PR code or MSBuild targets. The token check is a guard, not a sandbox: use separate build and publisher jobs/machines and restrict the publisher workflow/ref/environment.
@@ -60,7 +60,7 @@ The output directory must be new. The script checks the source commit before and
 In a separate trusted publisher job, obtain a short-lived `Benchmark.Publish` token through the configured identity federation and set `BENCHMARK_PUBLISH_TOKEN` without logging it. Run only the trusted uploader; do not execute the uploaded source or binaries:
 
 ```powershell
-python guest/upload_artifacts.py --work ./guest/.work/publisher-build --expected-commit <verified-source-commit> --runtime-id <approved-runtime-id> --endpoint https://<publisher-api>
+python benchmark/guest/upload_artifacts.py --work ./benchmark/guest/.work/publisher-build --expected-commit <verified-source-commit> --runtime-id <approved-runtime-id> --endpoint https://<publisher-api>
 ```
 
 No private repository checkout or PAT is required. The endpoint receives archive bytes and digest/runtime metadata; it chooses storage URLs itself. Each archive is limited to 64 MiB by this API. Redirects are rejected. Transport errors and 5xx responses retry the same content; conflicts and authorization failures stop. Source commit and runtime pin must match the separately verified build inputs. A signed token identifies the publisher, not the truth of arbitrary commit metadata.
@@ -77,7 +77,7 @@ Both jobs run on standard GitHub-hosted Ubuntu runners. The build job has `conte
 
 Set repository variable `BENCHMARK_CONTROL_SHA` to a full approved commit containing this workflow adapter. Use the same value for build/publication/execution; do not override it per environment. Protect main and both environments. Set publisher environment variables `BENCHMARK_PUBLISHER_ENDPOINT`, `BENCHMARK_TENANT_ID`, `BENCHMARK_PUBLISHER_CLIENT_ID`, and `BENCHMARK_PUBLISHER_AUDIENCE`. Execution settings remain documented in BenchmarkCtl. Real federation and network access have not been tested locally.
 
-`guest/profile.json` identifies the fixed runtime configuration as `aspnetcore-10-0-15-linux-x64-v1`. This ID identifies the runtime version and platform, not a MagicOnion build. `guest/runtime.json` still pins the exact runtime version, archive URL and SHA-512. A changed runtime requires a new approved profile; changing the label alone must not change its contents. The new profile replaces the initial sample ID; old local records are not silently rewritten.
+`benchmark/guest/profile.json` identifies the fixed runtime configuration as `aspnetcore-10-0-15-linux-x64-v1`. This ID identifies the runtime version and platform, not a MagicOnion build. `benchmark/guest/runtime.json` still pins the exact runtime version, archive URL and SHA-512. A changed runtime requires a new approved profile; changing the label alone must not change its contents. The new profile replaces the initial sample ID; old local records are not silently rewritten.
 
 GitHub transfer artifact names are `<profile>-<full-target-commit>-<run-id>-<attempt>`. Thus the date alone never identifies a compiled binary. Server/Client Blob keys remain SHA-256 content addresses; the service indexes immutable publications by target commit and profile. Management Web shows that pair, with individual file digests and sizes in the detail dialog. Different compiled bytes for an existing pair are rejected, not overwritten. Archive packaging is deterministic for the same input bytes; compilation is not claimed to be reproducible across SDK/OS changes.
 
@@ -93,9 +93,9 @@ The publication retains its first recorded build date when identical bytes are u
 Build comparison packages using the same clean source revision and separate output directories:
 
 ```powershell
-./guest/build-artifacts.ps1 -MagicOnionDirectory C:/github/cysharp/MagicOnion -OutputDirectory guest/.work/compare-client -BuildVariant nuget-client-6-1-4
-./guest/build-artifacts.ps1 -MagicOnionDirectory C:/github/cysharp/MagicOnion -OutputDirectory guest/.work/compare-server -BuildVariant nuget-server-6-1-4
-python guest/docker_workload.py --client-package guest/.work/compare-client --server-package guest/.work/compare-server
+./benchmark/guest/build-artifacts.ps1 -MagicOnionDirectory C:/github/cysharp/MagicOnion -OutputDirectory benchmark/guest/.work/compare-client -BuildVariant nuget-client-6-1-4
+./benchmark/guest/build-artifacts.ps1 -MagicOnionDirectory C:/github/cysharp/MagicOnion -OutputDirectory benchmark/guest/.work/compare-server -BuildVariant nuget-server-6-1-4
+python benchmark/guest/docker_workload.py --client-package benchmark/guest/.work/compare-client --server-package benchmark/guest/.work/compare-server
 ```
 
 The comparison harness uses the repository build manifest and cache from the standard workload check. It measures repository and both NuGet variants on one isolated pair. The build-only workflow uses the variant derived from the public configuration. A publication job accepts one variant per package and matches the build metadata before uploading.

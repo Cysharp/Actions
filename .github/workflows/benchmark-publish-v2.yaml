@@ -61,7 +61,7 @@ jobs:
       - name: Validate profile and package identity
         id: plan
         shell: bash
-        run: python3 _benchmark-control/guest/publication_workflow.py plan
+        run: python3 _benchmark-control/benchmark/guest/publication_workflow.py plan
       - name: Checkout benchmark source in build-only job
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
@@ -78,7 +78,7 @@ jobs:
         env:
           PACKAGE_DIRECTORY: ${{ runner.temp }}/benchmark-package
           BUILD_VARIANT: ${{ steps.plan.outputs.build-variant }}
-        run: ./_benchmark-control/guest/build-artifacts.ps1 -MagicOnionDirectory ./_benchmark-source -OutputDirectory $env:PACKAGE_DIRECTORY -BuildVariant $env:BUILD_VARIANT
+        run: ./_benchmark-control/benchmark/guest/build-artifacts.ps1 -MagicOnionDirectory ./_benchmark-source -OutputDirectory $env:PACKAGE_DIRECTORY -BuildVariant $env:BUILD_VARIANT
       - name: Transfer only immutable publication inputs
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
@@ -128,7 +128,7 @@ jobs:
       - name: Validate profile and package identity
         id: plan
         shell: bash
-        run: python3 _benchmark-control/guest/publication_workflow.py plan
+        run: python3 _benchmark-control/benchmark/guest/publication_workflow.py plan
       - name: Download package from this workflow run
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
@@ -142,4 +142,4 @@ jobs:
           BENCHMARK_TENANT: ${{ vars.BENCHMARK_TENANT_ID }}
           BENCHMARK_CLIENT: ${{ vars.BENCHMARK_PUBLISHER_CLIENT_ID }}
           BENCHMARK_AUDIENCE: ${{ vars.BENCHMARK_PUBLISHER_AUDIENCE }}
-        run: exec python3 _benchmark-control/guest/publication_workflow.py publish
+        run: exec python3 _benchmark-control/benchmark/guest/publication_workflow.py publish

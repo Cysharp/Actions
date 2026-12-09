@@ -354,4 +354,4 @@ jobs:
 
 独立CLIと明示有効化するv2 workflowを追加しました。[BenchmarkCtlの利用・制約・検証](src/BenchmarkCtl/README.md)を参照してください。既存ADE経路は維持し、実Azure配備やMagicOnion側の切替は行っていません。
 
-Actionsの手動v2はbuild/upload成功後に実行へ進みます。[発行workflowと命名](guest/README.md#v2-workflow-connection-and-names)を参照してください。
+Actionsの手動v2はbuild/upload成功後に実行へ進みます。[発行workflowと命名](benchmark/guest/README.md#v2-workflow-connection-and-names)を参照してください。

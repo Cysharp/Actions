@@ -10,9 +10,9 @@ import sys
 from suite_plan import unique, validate_paths
 
 
-ROOT = Path(__file__).resolve().parents[2]
-PROFILE = json.loads((ROOT / 'guest/profile.json').read_text(encoding='utf-8'))['id']
-sys.path.insert(0, str(ROOT / 'guest'))
+GUEST_ROOT = Path(__file__).resolve().parents[1] / 'guest'
+PROFILE = json.loads((GUEST_ROOT / 'profile.json').read_text(encoding='utf-8'))['id']
+sys.path.insert(0, str(GUEST_ROOT))
 from publication_workflow import build_variant
 
 

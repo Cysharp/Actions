@@ -7,8 +7,9 @@ import re
 import sys
 from upload_artifacts import publish
 
-ROOT = Path(__file__).resolve().parents[1]
-PROFILE = json.loads((ROOT / 'guest/profile.json').read_text())['id']
+GUEST_ROOT = Path(__file__).resolve().parent
+ROOT = GUEST_ROOT.parents[1]
+PROFILE = json.loads((GUEST_ROOT / 'profile.json').read_text())['id']
 
 def unique(pairs):
     result = {}
@@ -67,7 +68,7 @@ def upload(env, token=None, allow_local=False):
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         token = module.credential(env)
-    runtime = json.loads((ROOT / 'guest/runtime.json').read_text())
+    runtime = json.loads((GUEST_ROOT / 'runtime.json').read_text())
     result = publish(Path(env['BENCHMARK_PACKAGE']), env['BENCHMARK_TARGET_COMMIT'], PROFILE,
                      env['BENCHMARK_ENDPOINT'], token, runtime, allow_local, expected_variant=variant)
     if result.get('commit') != env['BENCHMARK_TARGET_COMMIT'] or (result.get('buildVariant') or 'repository') != variant:
