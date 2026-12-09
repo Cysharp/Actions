@@ -1,0 +1,14 @@
+FROM ubuntu:24.04
+ENV container=docker
+RUN apt-get update && apt-get install -y --no-install-recommends systemd systemd-sysv dbus python3 util-linux procps iproute2 ca-certificates libicu74 libssl3t64 zlib1g libstdc++6 && rm -rf /var/lib/apt/lists/*
+# Use the same Ubuntu feed as the VM bootstrap for native QUIC support.
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && curl -fsSL https://packages.microsoft.com/config/ubuntu/24.04/packages-microsoft-prod.deb -o /tmp/ms-prod.deb \
+    && dpkg -i /tmp/ms-prod.deb && rm /tmp/ms-prod.deb \
+    && apt-get update && apt-get install -y --no-install-recommends libmsquic \
+    && rm -rf /var/lib/apt/lists/*
+COPY benchmark_guest.py /opt/benchmark-guest/
+COPY .work/cache/ /var/cache/benchmark-guest/
+RUN chmod 700 /var/cache/benchmark-guest
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]

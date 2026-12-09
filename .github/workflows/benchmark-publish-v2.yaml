@@ -1,0 +1,155 @@
+name: Benchmark build and publish v2
+on:
+  workflow_call:
+    inputs:
+      control-commit:
+        description: Immutable Actions control SHA for an approved schedule.
+        required: false
+        type: string
+      target-commit:
+        description: Exact MagicOnion commit to build without publisher credentials.
+        required: true
+        type: string
+      configuration-commit:
+        description: Exact Actions configuration SHA.
+        required: true
+        type: string
+      configuration-paths:
+        description: JSON array of up to sixteen public configuration paths.
+        required: true
+        type: string
+permissions: {}
+jobs:
+  build:
+    if: >-
+      ${{ github.ref == 'refs/heads/main' && vars.BENCHMARK_V2_ENABLED == 'true' &&
+      ((github.repository == 'Cysharp/Actions' && github.event_name == 'workflow_dispatch') ||
+      (github.repository == 'Cysharp/MagicOnion' && vars.BENCHMARK_V2_SCHEDULE_ENABLED == 'true' && inputs.control-commit != '' &&
+      github.workflow_ref == 'Cysharp/MagicOnion/.github/workflows/benchmark-v2.yaml@refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'))) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      BENCHMARK_CONTROL_SHA: ${{ inputs.control-commit || vars.BENCHMARK_CONTROL_SHA }}
+      BENCHMARK_TARGET_COMMIT: ${{ inputs.target-commit }}
+      BENCHMARK_CONFIG_COMMIT: ${{ inputs.configuration-commit }}
+      BENCHMARK_CONFIG_PATHS: ${{ inputs.configuration-paths }}
+      BENCHMARK_CONFIG_ROOT: ${{ github.workspace }}/_benchmark-config
+    steps:
+      - name: Validate revision inputs
+        shell: bash
+        run: |
+          [[ "$BENCHMARK_CONTROL_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$BENCHMARK_TARGET_COMMIT" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$BENCHMARK_CONFIG_COMMIT" =~ ^[a-f0-9]{40}$ ]]
+      - name: Checkout approved control code
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          repository: Cysharp/Actions
+          ref: ${{ inputs.control-commit || vars.BENCHMARK_CONTROL_SHA }}
+          path: _benchmark-control
+          persist-credentials: false
+      - name: Checkout configuration data
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          repository: Cysharp/Actions
+          ref: ${{ inputs.configuration-commit }}
+          path: _benchmark-config
+          persist-credentials: false
+      - name: Validate profile and package identity
+        id: plan
+        shell: bash
+        run: python3 _benchmark-control/benchmark/guest/publication_workflow.py
+      - name: Checkout benchmark source in build-only job
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          repository: Cysharp/MagicOnion
+          ref: ${{ inputs.target-commit }}
+          path: _benchmark-source
+          persist-credentials: false
+      - name: Setup build SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 10.0.x
+      - name: Build and package Server and Client
+        shell: pwsh
+        env:
+          PACKAGE_DIRECTORY: ${{ runner.temp }}/benchmark-package
+          BUILD_VARIANT: ${{ steps.plan.outputs.build-variant }}
+        run: ./_benchmark-control/benchmark/guest/build-artifacts.ps1 -MagicOnionDirectory ./_benchmark-source -OutputDirectory $env:PACKAGE_DIRECTORY -BuildVariant $env:BUILD_VARIANT
+      - name: Transfer only immutable publication inputs
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: ${{ steps.plan.outputs.package-name }}
+          path: |
+            ${{ runner.temp }}/benchmark-package/artifact-manifest.json
+            ${{ runner.temp }}/benchmark-package/build-metadata.json
+            ${{ runner.temp }}/benchmark-package/cache/*.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+  publish:
+    needs: build
+    environment: ${{ github.repository == 'Cysharp/MagicOnion' && 'benchmark-scheduled-publisher' || 'benchmark-publisher' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    env:
+      BENCHMARK_CONTROL_SHA: ${{ inputs.control-commit || vars.BENCHMARK_CONTROL_SHA }}
+      BENCHMARK_TARGET_COMMIT: ${{ inputs.target-commit }}
+      BENCHMARK_CONFIG_COMMIT: ${{ inputs.configuration-commit }}
+      BENCHMARK_CONFIG_PATHS: ${{ inputs.configuration-paths }}
+      BENCHMARK_CONFIG_ROOT: ${{ github.workspace }}/_benchmark-config
+    steps:
+      - name: Validate revision inputs
+        shell: bash
+        run: |
+          [[ "$BENCHMARK_CONTROL_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$BENCHMARK_TARGET_COMMIT" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$BENCHMARK_CONFIG_COMMIT" =~ ^[a-f0-9]{40}$ ]]
+      - name: Checkout approved control code
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          repository: Cysharp/Actions
+          ref: ${{ inputs.control-commit || vars.BENCHMARK_CONTROL_SHA }}
+          path: _benchmark-control
+          persist-credentials: false
+      - name: Checkout configuration data
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          repository: Cysharp/Actions
+          ref: ${{ inputs.configuration-commit }}
+          path: _benchmark-config
+          persist-credentials: false
+      - name: Validate profile and package identity
+        id: plan
+        shell: bash
+        run: python3 _benchmark-control/benchmark/guest/publication_workflow.py
+      - name: Download package from this workflow run
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: ${{ steps.plan.outputs.package-name }}
+          path: ${{ runner.temp }}/benchmark-publication-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Setup publisher SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 10.0.x
+      - name: Verify and publish with dedicated identity
+        shell: bash
+        working-directory: _benchmark-control
+        env:
+          BENCHMARK_PACKAGE: ${{ runner.temp }}/benchmark-publication-${{ github.run_id }}-${{ github.run_attempt }}
+          RUNTIME_ID: ${{ steps.plan.outputs.runtime-id }}
+          BUILD_VARIANT: ${{ steps.plan.outputs.build-variant }}
+          BENCHMARK_ENDPOINT: ${{ vars.BENCHMARK_PUBLISHER_ENDPOINT }}
+          BENCHMARK_TENANT: ${{ vars.BENCHMARK_TENANT_ID }}
+          BENCHMARK_CLIENT: ${{ vars.BENCHMARK_PUBLISHER_CLIENT_ID }}
+          BENCHMARK_AUDIENCE: ${{ vars.BENCHMARK_PUBLISHER_AUDIENCE }}
+        run: |
+          exec dotnet run --project src/BenchmarkCtl -c Release --no-launch-profile -- publish \
+            --work "$BENCHMARK_PACKAGE" --runtime-file benchmark/guest/runtime.json --runtime-id "$RUNTIME_ID" \
+            --target-commit "$BENCHMARK_TARGET_COMMIT" --build-variant "$BUILD_VARIANT" --endpoint "$BENCHMARK_ENDPOINT"
