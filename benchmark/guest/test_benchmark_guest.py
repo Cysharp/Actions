@@ -1,6 +1,10 @@
 import copy
+import subprocess
 import unittest
-from benchmark_guest import execute
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+from benchmark_guest import LinuxOperations, describe_error, execute
 
 
 def request(action="validate", epoch=1, operation="a", lease="c"):
@@ -104,6 +108,43 @@ class GuestTests(unittest.TestCase):
         for value in ({**request(), "environmentId": "f" * 32}, request("bind", operation="d", lease="f")):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 self.run_request(value)
+
+
+class MachineTests(unittest.TestCase):
+    def test_only_virtual_function_drivers_count_as_accelerated(self):
+        for driver, expected in (("mana", True), ("mlx5_core", True), ("mlx4_core", True),
+                                 ("hv_netvsc", False), ("virtio_net", False), (None, False)):
+            with self.subTest(driver=driver):
+                device = mock.MagicMock()
+                link = device.__truediv__.return_value
+                link.exists.return_value = driver is not None
+                link.resolve.return_value = Path("/sys/bus/pci/drivers") / str(driver)
+                devices = SimpleNamespace(iterdir=lambda: [device])
+                self.assertEqual(expected, LinuxOperations.accelerated_networking(devices))
+
+    def test_cloud_init_warnings_are_accepted_but_errors_are_not(self):
+        for code, accepted in ((0, True), (2, True), (1, False), (127, False)):
+            operations = LinuxOperations()
+            operations.command = mock.Mock(return_value=SimpleNamespace(returncode=code))
+            with self.subTest(code=code):
+                if accepted:
+                    operations.wait_for_cloud_init()
+                else:
+                    with self.assertRaisesRegex(ValueError, f"^cloud-init exited {code}$"):
+                        operations.wait_for_cloud_init()
+                self.assertGreater(operations.command.call_args.kwargs["timeout"], 45)
+
+    def test_failure_reason_contains_only_fixed_text(self):
+        for error, expected in (
+                (ValueError("archive digest mismatch"), "archive digest mismatch"),
+                (TimeoutError("peer unavailable"), "peer unavailable"),
+                (subprocess.CalledProcessError(3, ["/usr/bin/systemd-run", "secret"], "out", "err"), "systemd-run exited 3"),
+                (subprocess.TimeoutExpired(["cloud-init", "status"], 420), "cloud-init timed out"),
+                (ValueError("invalid literal for int() with base 10: 'secret'"), "ValueError"),
+                (FileNotFoundError(2, "missing", "/private/path"), "FileNotFoundError"),
+                (KeyError("secret"), "KeyError")):
+            with self.subTest(error=error):
+                self.assertEqual(expected, describe_error(error))
 
 
 if __name__ == "__main__":

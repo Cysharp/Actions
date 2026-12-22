@@ -1,7 +1,6 @@
 """Public Linux guest control protocol. No cloud credentials or policy belong here."""
 
 import base64
-import glob
 import gzip
 import hashlib
 import math
@@ -258,7 +257,7 @@ class LinuxOperations:
         destination = Path("/opt/benchmark-runtime") / runtime["sha512"]
         if not destination.exists():
             if shutil.which("cloud-init"):
-                self.command("cloud-init", "status", "--wait")
+                self.wait_for_cloud_init()
             archive = self.archive(runtime["url"], runtime["sha512"], "sha512")
             destination.parent.mkdir(parents=True, exist_ok=True)
             with tempfile.TemporaryDirectory(dir=destination.parent) as staging:
@@ -271,6 +270,13 @@ class LinuxOperations:
                 root.chmod(0o755)
                 root.rename(destination)
         self.runtime_path = destination / "dotnet"
+
+    def wait_for_cloud_init(self):
+        # First-boot package installation can take minutes on a slow mirror.
+        result = self.command("cloud-init", "status", "--wait", check=False, timeout=420)
+        # Exit code 2 means that cloud-init finished and only recorded recoverable warnings.
+        if result.returncode not in (0, 2):
+            raise ValueError(f"cloud-init exited {result.returncode}")
 
     def stage(self, lease, role, launch):
         self.artifacts.mkdir(parents=True, exist_ok=True, mode=0o755)
@@ -364,8 +370,14 @@ class LinuxOperations:
         return parse_measurements(data.decode("utf-8"), iterations, lease)
 
     @staticmethod
-    def command(*args, check=True):
-        return subprocess.run(args, check=check, capture_output=True, text=True, timeout=45, env={**os.environ, "LC_ALL": "C"})
+    def command(*args, check=True, timeout=45):
+        return subprocess.run(args, check=check, capture_output=True, text=True, timeout=timeout, env={**os.environ, "LC_ALL": "C"})
+
+    @staticmethod
+    def accelerated_networking(devices=Path("/sys/class/net")):
+        # The vendor ID cannot be used because MANA and the synthetic adapters are both Microsoft devices.
+        return any((device / "device/driver").resolve().name in ("mana", "mlx4_core", "mlx5_core")
+                   for device in devices.iterdir() if (device / "device/driver").exists())
 
     def inspect(self):
         rows = json.loads(self.command("lscpu", "--json").stdout)["lscpu"]
@@ -377,17 +389,18 @@ class LinuxOperations:
                 "cpuStepping": cpu["Stepping"], "logicalProcessors": int(cpu["CPU(s)"]), "memoryMiB": memory,
                 "architecture": platform.machine(), "os": os_info["ID"].strip('"'), "osVersion": os_info["VERSION_ID"].strip('"'),
                 "kernel": platform.release(), "runtimes": runtimes,
-                "acceleratedNetworking": any(Path(p).read_text().strip() == "0x15b3" for p in glob.glob("/sys/class/net/*/device/vendor"))}
+                "acceleratedNetworking": self.accelerated_networking()}
 
     def probe(self, role, environment):
         token = environment.encode("ascii")
-        deadline = time.monotonic() + 90
+        # The two VMs finish cloud-init and the runtime installation at different times.
+        deadline = time.monotonic() + 300
         if role == "server":
             with socket.socket() as listener:
                 listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
                 listener.bind(("10.42.0.4", 5000))
                 listener.listen(1)
-                listener.settimeout(90)
+                listener.settimeout(300)
                 connection, _ = listener.accept()
                 with connection:
                     connection.settimeout(5)
@@ -498,6 +511,18 @@ def main():
         print(encode_report(result))
 
 
+def describe_error(error):
+    # Only fixed text leaves the VM. Command output, paths and URLs can contain values that do not belong in a report.
+    if isinstance(error, subprocess.CalledProcessError):
+        return f"{Path(str(error.cmd[0])).name} exited {error.returncode}"
+    if isinstance(error, subprocess.TimeoutExpired):
+        return f"{Path(str(error.cmd[0])).name} timed out"
+    text = str(error)
+    if type(error) in (ValueError, TimeoutError) and re.fullmatch(r"[a-z][a-z0-9 -]{0,99}", text):
+        return text
+    return type(error).__name__
+
+
 def encode_report(result):
     output = json.dumps(result, separators=(",", ":"))
     if len(output) > 3500:
@@ -510,6 +535,6 @@ def encode_report(result):
 if __name__ == "__main__":
     try:
         main()
-    except Exception:
-        print("GuestOperationFailed", file=sys.stderr)
+    except Exception as error:
+        print("GuestOperationFailed: " + describe_error(error), file=sys.stderr)
         sys.exit(1)
