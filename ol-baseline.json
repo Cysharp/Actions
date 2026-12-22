@@ -1,12 +1,78 @@
 {
   "schemaVersion": 1,
   "tool": {
-    "version": "0.9.5.0"
+    "version": "0.9.6.0"
   },
   "spdx": {
     "licenseListVersion": "e4c1f27"
   },
   "acknowledged": [
+    {
+      "ecosystem": "nuget",
+      "name": "CommandLineParser",
+      "version": "2.4.3",
+      "purl": "pkg:nuget/CommandLineParser@2.4.3",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "github-license-api",
+          "kind": "license",
+          "raw": "NOASSERTION"
+        },
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "https://raw.githubusercontent.com/gsscoder/commandline/master/doc/LICENSE"
+        }
+      ],
+      "fingerprint": "2a43bd4c0e7055c8c8498d3fadf6ef7d358e6200aad6c88bf28b7f38aa7b6edd"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CSharp",
+      "version": "4.0.1",
+      "purl": "pkg:nuget/Microsoft.CSharp@4.0.1",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CodeAnalysis.Analyzers",
+      "version": "2.6.1",
+      "purl": "pkg:nuget/Microsoft.CodeAnalysis.Analyzers@2.6.1",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=529443"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unavailable",
+          "raw": ""
+        }
+      ],
+      "fingerprint": "1fb1acb2981b879a299d6ae7a6331cf44c5819c8bdc36627bd0b93d9b0604d79"
+    },
     {
       "ecosystem": "nuget",
       "name": "Microsoft.NETCore.Platforms",
@@ -34,6 +100,28 @@
       "name": "Microsoft.NETCore.Platforms",
       "version": "1.1.1",
       "purl": "pkg:nuget/Microsoft.NETCore.Platforms@1.1.1",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.Targets",
+      "version": "1.1.0",
+      "purl": "pkg:nuget/Microsoft.NETCore.Targets@1.1.0",
       "status": "unknown",
       "evidence": [
         {
@@ -273,6 +361,72 @@
     },
     {
       "ecosystem": "nuget",
+      "name": "System.Diagnostics.DiagnosticSource",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/System.Diagnostics.DiagnosticSource@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Diagnostics.FileVersionInfo",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/System.Diagnostics.FileVersionInfo@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Diagnostics.StackTrace",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/System.Diagnostics.StackTrace@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
       "name": "System.Diagnostics.Tools",
       "version": "4.3.0",
       "purl": "pkg:nuget/System.Diagnostics.Tools@4.3.0",
@@ -298,6 +452,50 @@
       "name": "System.Diagnostics.Tracing",
       "version": "4.3.0",
       "purl": "pkg:nuget/System.Diagnostics.Tracing@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Dynamic.Runtime",
+      "version": "4.0.11",
+      "purl": "pkg:nuget/System.Dynamic.Runtime@4.0.11",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Dynamic.Runtime",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/System.Dynamic.Runtime@4.3.0",
       "status": "unknown",
       "evidence": [
         {
@@ -518,6 +716,28 @@
       "name": "System.Linq.Expressions",
       "version": "4.3.0",
       "purl": "pkg:nuget/System.Linq.Expressions@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Net.Http",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/System.Net.Http@4.3.0",
       "status": "unknown",
       "evidence": [
         {
@@ -802,6 +1022,28 @@
     {
       "ecosystem": "nuget",
       "name": "System.Runtime",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/System.Runtime@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Runtime",
       "version": "4.3.1",
       "purl": "pkg:nuget/System.Runtime@4.3.1",
       "status": "unknown",
@@ -890,6 +1132,28 @@
     {
       "ecosystem": "nuget",
       "name": "System.Runtime.InteropServices.RuntimeInformation",
+      "version": "4.0.0",
+      "purl": "pkg:nuget/System.Runtime.InteropServices.RuntimeInformation@4.0.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Runtime.InteropServices.RuntimeInformation",
       "version": "4.3.0",
       "purl": "pkg:nuget/System.Runtime.InteropServices.RuntimeInformation@4.3.0",
       "status": "unknown",
@@ -914,6 +1178,28 @@
       "name": "System.Runtime.Numerics",
       "version": "4.3.0",
       "purl": "pkg:nuget/System.Runtime.Numerics@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Runtime.Serialization.Primitives",
+      "version": "4.1.1",
+      "purl": "pkg:nuget/System.Runtime.Serialization.Primitives@4.1.1",
       "status": "unknown",
       "evidence": [
         {
@@ -1109,9 +1395,53 @@
     },
     {
       "ecosystem": "nuget",
+      "name": "System.Text.Encoding.CodePages",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/System.Text.Encoding.CodePages@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
       "name": "System.Text.Encoding.Extensions",
       "version": "4.3.0",
       "purl": "pkg:nuget/System.Text.Encoding.Extensions@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Text.RegularExpressions",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/System.Text.RegularExpressions@4.3.0",
       "status": "unknown",
       "evidence": [
         {
@@ -1197,6 +1527,50 @@
     },
     {
       "ecosystem": "nuget",
+      "name": "System.Threading.Tasks.Parallel",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/System.Threading.Tasks.Parallel@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Threading.Thread",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/System.Threading.Thread@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
       "name": "System.Threading.Timer",
       "version": "4.3.0",
       "purl": "pkg:nuget/System.Threading.Timer@4.3.0",
@@ -1263,6 +1637,94 @@
     },
     {
       "ecosystem": "nuget",
+      "name": "System.Xml.XPath",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/System.Xml.XPath@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Xml.XPath.XDocument",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/System.Xml.XPath.XDocument@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Xml.XmlDocument",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/System.Xml.XmlDocument@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "runtime.debian.8-x64.runtime.native.System.Security.Cryptography.OpenSsl",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/runtime.debian.8-x64.runtime.native.System.Security.Cryptography.OpenSsl@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
       "name": "runtime.debian.8-x64.runtime.native.System.Security.Cryptography.OpenSsl",
       "version": "4.3.2",
       "purl": "pkg:nuget/runtime.debian.8-x64.runtime.native.System.Security.Cryptography.OpenSsl@4.3.2",
@@ -1286,8 +1748,52 @@
     {
       "ecosystem": "nuget",
       "name": "runtime.fedora.23-x64.runtime.native.System.Security.Cryptography.OpenSsl",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/runtime.fedora.23-x64.runtime.native.System.Security.Cryptography.OpenSsl@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "runtime.fedora.23-x64.runtime.native.System.Security.Cryptography.OpenSsl",
       "version": "4.3.2",
       "purl": "pkg:nuget/runtime.fedora.23-x64.runtime.native.System.Security.Cryptography.OpenSsl@4.3.2",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "runtime.fedora.24-x64.runtime.native.System.Security.Cryptography.OpenSsl",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/runtime.fedora.24-x64.runtime.native.System.Security.Cryptography.OpenSsl@4.3.0",
       "status": "unknown",
       "evidence": [
         {
@@ -1418,6 +1924,28 @@
     {
       "ecosystem": "nuget",
       "name": "runtime.native.System.Security.Cryptography.OpenSsl",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/runtime.native.System.Security.Cryptography.OpenSsl@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "runtime.native.System.Security.Cryptography.OpenSsl",
       "version": "4.3.2",
       "purl": "pkg:nuget/runtime.native.System.Security.Cryptography.OpenSsl@4.3.2",
       "status": "unknown",
@@ -1440,8 +1968,52 @@
     {
       "ecosystem": "nuget",
       "name": "runtime.opensuse.13.2-x64.runtime.native.System.Security.Cryptography.OpenSsl",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/runtime.opensuse.13.2-x64.runtime.native.System.Security.Cryptography.OpenSsl@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "runtime.opensuse.13.2-x64.runtime.native.System.Security.Cryptography.OpenSsl",
       "version": "4.3.2",
       "purl": "pkg:nuget/runtime.opensuse.13.2-x64.runtime.native.System.Security.Cryptography.OpenSsl@4.3.2",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "runtime.opensuse.42.1-x64.runtime.native.System.Security.Cryptography.OpenSsl",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/runtime.opensuse.42.1-x64.runtime.native.System.Security.Cryptography.OpenSsl@4.3.0",
       "status": "unknown",
       "evidence": [
         {
@@ -1506,8 +2078,52 @@
     {
       "ecosystem": "nuget",
       "name": "runtime.osx.10.10-x64.runtime.native.System.Security.Cryptography.OpenSsl",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/runtime.osx.10.10-x64.runtime.native.System.Security.Cryptography.OpenSsl@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "runtime.osx.10.10-x64.runtime.native.System.Security.Cryptography.OpenSsl",
       "version": "4.3.2",
       "purl": "pkg:nuget/runtime.osx.10.10-x64.runtime.native.System.Security.Cryptography.OpenSsl@4.3.2",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "runtime.rhel.7-x64.runtime.native.System.Security.Cryptography.OpenSsl",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/runtime.rhel.7-x64.runtime.native.System.Security.Cryptography.OpenSsl@4.3.0",
       "status": "unknown",
       "evidence": [
         {
@@ -1550,8 +2166,52 @@
     {
       "ecosystem": "nuget",
       "name": "runtime.ubuntu.14.04-x64.runtime.native.System.Security.Cryptography.OpenSsl",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/runtime.ubuntu.14.04-x64.runtime.native.System.Security.Cryptography.OpenSsl@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "runtime.ubuntu.14.04-x64.runtime.native.System.Security.Cryptography.OpenSsl",
       "version": "4.3.2",
       "purl": "pkg:nuget/runtime.ubuntu.14.04-x64.runtime.native.System.Security.Cryptography.OpenSsl@4.3.2",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "runtime.ubuntu.16.04-x64.runtime.native.System.Security.Cryptography.OpenSsl",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/runtime.ubuntu.16.04-x64.runtime.native.System.Security.Cryptography.OpenSsl@4.3.0",
       "status": "unknown",
       "evidence": [
         {
@@ -1594,6 +2254,28 @@
     {
       "ecosystem": "nuget",
       "name": "runtime.ubuntu.16.10-x64.runtime.native.System.Security.Cryptography.OpenSsl",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/runtime.ubuntu.16.10-x64.runtime.native.System.Security.Cryptography.OpenSsl@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "runtime.ubuntu.16.10-x64.runtime.native.System.Security.Cryptography.OpenSsl",
       "version": "4.3.2",
       "purl": "pkg:nuget/runtime.ubuntu.16.10-x64.runtime.native.System.Security.Cryptography.OpenSsl@4.3.2",
       "status": "unknown",
@@ -1612,6 +2294,195 @@
         }
       ],
       "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "xunit",
+      "version": "2.4.1",
+      "purl": "pkg:nuget/xunit@2.4.1",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "github-license-api",
+          "kind": "license",
+          "raw": "NOASSERTION"
+        },
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "https://raw.githubusercontent.com/xunit/xunit/master/license.txt"
+        },
+        {
+          "source": "package-artifact",
+          "kind": "license",
+          "raw": ""
+        }
+      ],
+      "fingerprint": "3da7dcb6299a5a76a2f290b967f49c98b73beeb100153a4bbec4c0cff7c17bf8"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "xunit.abstractions",
+      "version": "2.0.3",
+      "purl": "pkg:nuget/xunit.abstractions@2.0.3",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "github-license-api",
+          "kind": "license",
+          "raw": "NOASSERTION"
+        },
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "https://raw.githubusercontent.com/xunit/xunit/master/license.txt"
+        },
+        {
+          "source": "package-artifact",
+          "kind": "license",
+          "raw": ""
+        }
+      ],
+      "fingerprint": "3da7dcb6299a5a76a2f290b967f49c98b73beeb100153a4bbec4c0cff7c17bf8"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "xunit.assert",
+      "version": "2.4.1",
+      "purl": "pkg:nuget/xunit.assert@2.4.1",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "github-license-api",
+          "kind": "license",
+          "raw": "NOASSERTION"
+        },
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "https://raw.githubusercontent.com/xunit/xunit/master/license.txt"
+        },
+        {
+          "source": "package-artifact",
+          "kind": "license",
+          "raw": ""
+        }
+      ],
+      "fingerprint": "3da7dcb6299a5a76a2f290b967f49c98b73beeb100153a4bbec4c0cff7c17bf8"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "xunit.core",
+      "version": "2.4.1",
+      "purl": "pkg:nuget/xunit.core@2.4.1",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "github-license-api",
+          "kind": "license",
+          "raw": "NOASSERTION"
+        },
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "https://raw.githubusercontent.com/xunit/xunit/master/license.txt"
+        },
+        {
+          "source": "package-artifact",
+          "kind": "license",
+          "raw": ""
+        }
+      ],
+      "fingerprint": "3da7dcb6299a5a76a2f290b967f49c98b73beeb100153a4bbec4c0cff7c17bf8"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "xunit.extensibility.core",
+      "version": "2.4.1",
+      "purl": "pkg:nuget/xunit.extensibility.core@2.4.1",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "github-license-api",
+          "kind": "license",
+          "raw": "NOASSERTION"
+        },
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "https://raw.githubusercontent.com/xunit/xunit/master/license.txt"
+        },
+        {
+          "source": "package-artifact",
+          "kind": "license",
+          "raw": ""
+        }
+      ],
+      "fingerprint": "3da7dcb6299a5a76a2f290b967f49c98b73beeb100153a4bbec4c0cff7c17bf8"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "xunit.extensibility.execution",
+      "version": "2.4.1",
+      "purl": "pkg:nuget/xunit.extensibility.execution@2.4.1",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "github-license-api",
+          "kind": "license",
+          "raw": "NOASSERTION"
+        },
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "https://raw.githubusercontent.com/xunit/xunit/master/license.txt"
+        },
+        {
+          "source": "package-artifact",
+          "kind": "license",
+          "raw": ""
+        }
+      ],
+      "fingerprint": "3da7dcb6299a5a76a2f290b967f49c98b73beeb100153a4bbec4c0cff7c17bf8"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "xunit.runner.visualstudio",
+      "version": "2.4.1",
+      "purl": "pkg:nuget/xunit.runner.visualstudio@2.4.1",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "github-license-api",
+          "kind": "license",
+          "raw": "NOASSERTION"
+        },
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "https://raw.githubusercontent.com/xunit/xunit/master/license.txt"
+        },
+        {
+          "source": "package-artifact",
+          "kind": "license",
+          "raw": ""
+        }
+      ],
+      "fingerprint": "3da7dcb6299a5a76a2f290b967f49c98b73beeb100153a4bbec4c0cff7c17bf8"
     }
   ]
 }
