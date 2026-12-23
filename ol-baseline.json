@@ -31,6 +31,28 @@
     },
     {
       "ecosystem": "nuget",
+      "name": "Humanizer.Core",
+      "version": "2.2.0",
+      "purl": "pkg:nuget/Humanizer.Core@2.2.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "github-license-api",
+          "kind": "license",
+          "raw": "NOASSERTION"
+        },
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "https://raw.githubusercontent.com/Humanizr/Humanizer/master/LICENSE"
+        }
+      ],
+      "fingerprint": "bd5d14985bbb50b6df712833640be65cfcd4246f91f37234502d0dfd32fd46d5"
+    },
+    {
+      "ecosystem": "nuget",
       "name": "Microsoft.CSharp",
       "version": "4.0.1",
       "purl": "pkg:nuget/Microsoft.CSharp@4.0.1",
@@ -163,9 +185,53 @@
     },
     {
       "ecosystem": "nuget",
+      "name": "Microsoft.VisualBasic",
+      "version": "10.0.1",
+      "purl": "pkg:nuget/Microsoft.VisualBasic@10.0.1",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
       "name": "Microsoft.Win32.Primitives",
       "version": "4.3.0",
       "purl": "pkg:nuget/Microsoft.Win32.Primitives@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Win32.Registry",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/Microsoft.Win32.Registry@4.3.0",
       "status": "unknown",
       "evidence": [
         {
@@ -317,6 +383,138 @@
     },
     {
       "ecosystem": "nuget",
+      "name": "System.Composition",
+      "version": "1.0.31",
+      "purl": "pkg:nuget/System.Composition@1.0.31",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Composition.AttributedModel",
+      "version": "1.0.31",
+      "purl": "pkg:nuget/System.Composition.AttributedModel@1.0.31",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Composition.Convention",
+      "version": "1.0.31",
+      "purl": "pkg:nuget/System.Composition.Convention@1.0.31",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Composition.Hosting",
+      "version": "1.0.31",
+      "purl": "pkg:nuget/System.Composition.Hosting@1.0.31",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Composition.Runtime",
+      "version": "1.0.31",
+      "purl": "pkg:nuget/System.Composition.Runtime@1.0.31",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Composition.TypedParts",
+      "version": "1.0.31",
+      "purl": "pkg:nuget/System.Composition.TypedParts@1.0.31",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
       "name": "System.Console",
       "version": "4.3.0",
       "purl": "pkg:nuget/System.Console@4.3.0",
@@ -386,6 +584,28 @@
       "name": "System.Diagnostics.FileVersionInfo",
       "version": "4.3.0",
       "purl": "pkg:nuget/System.Diagnostics.FileVersionInfo@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Diagnostics.Process",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/System.Diagnostics.Process@4.3.0",
       "status": "unknown",
       "evidence": [
         {
@@ -1527,6 +1747,50 @@
     },
     {
       "ecosystem": "nuget",
+      "name": "System.Threading.Tasks.Dataflow",
+      "version": "4.6.0",
+      "purl": "pkg:nuget/System.Threading.Tasks.Dataflow@4.6.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Threading.Tasks.Extensions",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/System.Threading.Tasks.Extensions@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
       "name": "System.Threading.Tasks.Parallel",
       "version": "4.3.0",
       "purl": "pkg:nuget/System.Threading.Tasks.Parallel@4.3.0",
@@ -1552,6 +1816,28 @@
       "name": "System.Threading.Thread",
       "version": "4.3.0",
       "purl": "pkg:nuget/System.Threading.Thread@4.3.0",
+      "status": "unknown",
+      "evidence": [
+        {
+          "source": "nuget-registry",
+          "kind": "license",
+          "raw": "",
+          "declaredLicenseReferenceKind": "location",
+          "declaredLicenseReference": "http://go.microsoft.com/fwlink/?LinkId=329770"
+        },
+        {
+          "source": "source-repository",
+          "kind": "unsupported",
+          "raw": "https://dot.net/"
+        }
+      ],
+      "fingerprint": "f3808e9f7497105bf3dccaf655950ad5605ec8bb64502c46bb5396615af573dc"
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "System.Threading.ThreadPool",
+      "version": "4.3.0",
+      "purl": "pkg:nuget/System.Threading.ThreadPool@4.3.0",
       "status": "unknown",
       "evidence": [
         {
